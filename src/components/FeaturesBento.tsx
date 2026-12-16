@@ -11,6 +11,7 @@ import {
   Compass,
   Heart,
   MapPin,
+  Monitor,
 } from "lucide-react";
 import {
   buildLocalizedPath,
@@ -34,6 +35,7 @@ const CARD_ICONS = {
   prayers: Clock,
   qibla: Compass,
   mosques: MapPin,
+  desktop: Monitor,
 } as const;
 
 export function FeaturesBento({
@@ -287,17 +289,19 @@ export function FeaturesBento({
                         </p>
 
                         {card.techBadges && card.techBadges.length > 0 && (
-                          <div className="mt-5 grid gap-2 border-t border-[#E0B866]/20 pt-4 text-xs text-[#E0B866] sm:grid-cols-3">
+                          <div className="mt-5 flex flex-col gap-2 border-t border-[#E0B866]/20 pt-4 text-xs text-[#E0B866]">
                             {card.techBadges.map((badge, bIdx) => (
                               <div
                                 key={badge}
-                                className="flex items-center gap-2 rounded-sm border border-[#E0B866]/25 bg-[#081511]/60 px-3 py-2 font-medium"
+                                className="flex min-w-0 items-center gap-2.5 rounded-sm border border-[#E0B866]/25 bg-[#081511]/60 px-3.5 py-2 font-medium"
                               >
-                                <span className="font-latin text-[10px] font-bold text-[#F5DFA4]/75">
+                                <span className="font-latin shrink-0 text-[10px] font-bold text-[#F5DFA4]/75">
                                   0{bIdx + 1}
                                 </span>
-                                <span className="h-3 w-px bg-[#E0B866]/30" />
-                                <span className="leading-snug">{badge}</span>
+                                <span className="h-3 w-px shrink-0 bg-[#E0B866]/30" />
+                                <span className="min-w-0 flex-1 break-words leading-snug">
+                                  {badge}
+                                </span>
                               </div>
                             ))}
                           </div>

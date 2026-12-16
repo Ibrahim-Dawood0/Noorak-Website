@@ -41,7 +41,7 @@
       "quran": "Quran, Hijri, Ramadan & Zakat"
     },
     "links": {
-      "features": "All Features (15)",
+      "features": "All Features (16)",
       "about": "About Noorak",
       "guide": "Phone Adhan Setup Guide",
       "privacy": "Privacy Policy",
@@ -50,8 +50,8 @@
   },
   "seo": {
     "siteName": "Noorak",
-    "defaultTitle": "Noorak — Daily Sanctuary for Prayer, Dhikr & Quran",
-    "defaultDescription": "Noorak: Offline astronomical prayer times, native lockscreen Adhan that completes without cutting off, interactive morning & evening Azkar, and full Uthmani Quran — 100% free & ad-free.",
-    "ogDescription": "A complete ad-free Islamic sanctuary: native Adhan, Uthmani Quran, Azkar, Qibla, and nearby mosques."
+    "defaultTitle": "Noorak — Daily Sanctuary for Prayer, Adhan, Quran & Hadith",
+    "defaultDescription": "Noorak for Android & Windows Beta: offline astronomical prayer times, native lockscreen Adhan & Sanctuary Deck v3 island, 16,674 Hadiths, and full Uthmani Quran — 100% ad-free.",
+    "ogDescription": "Complete ad-free Islamic companion for Android & Windows: native Adhan, Uthmani Quran, Hadiths, Azkar & Qibla."
   }
 }

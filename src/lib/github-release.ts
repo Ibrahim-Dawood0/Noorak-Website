@@ -5,6 +5,18 @@ import {
   inferArchFromAssetName,
 } from "./device-apk";
 
+export interface WindowsReleaseInfo {
+  downloadUrl: string;
+  releasesPageUrl: string;
+  checksumsFileUrl: string;
+  version: string;
+  fileName: string | null;
+  fileSizeMb: string | null;
+  sha256: string | null;
+  publishedAt: string | null;
+  hasDirectInstaller: boolean;
+}
+
 export interface ReleaseDownloadInfo {
   downloadUrl: string;
   releasesPageUrl: string;
@@ -17,6 +29,7 @@ export interface ReleaseDownloadInfo {
   releaseNotes: string | null;
   hasDirectApk: boolean;
   variants: ApkVariant[];
+  windowsRelease: WindowsReleaseInfo;
 }
 
 export interface GitHubReleaseSummaryItem {
@@ -139,7 +152,61 @@ function pickPrimaryApkAsset(
   return { primary, variants, totalDownloadCount };
 }
 
+function pickWindowsAsset(
+  assets: GitHubAsset[] | undefined,
+  sha256Map?: Map<string, string>
+) {
+  const winAssets = (assets ?? []).filter(
+    (a): a is GitHubAsset & { name: string; browser_download_url: string } => {
+      if (typeof a.name !== "string" || typeof a.browser_download_url !== "string") {
+        return false;
+      }
+      const lower = a.name.toLowerCase();
+      return (
+        lower.endsWith(".exe") ||
+        lower.endsWith(".msix") ||
+        lower.endsWith(".msixbundle") ||
+        lower.endsWith(".msi") ||
+        (lower.endsWith(".zip") && (lower.includes("win") || lower.includes("desktop")))
+      );
+    }
+  );
+
+  const primary =
+    winAssets.find((a) => a.name.toLowerCase().endsWith(".exe")) ??
+    winAssets.find((a) => a.name.toLowerCase().endsWith(".msix")) ??
+    winAssets.find((a) => a.name.toLowerCase().endsWith(".msi")) ??
+    winAssets[0] ??
+    null;
+
+  if (!primary) return null;
+
+  return {
+    asset: primary,
+    sha256:
+      normalizeSha256Digest(primary.digest) ??
+      sha256Map?.get(primary.name.toLowerCase()) ??
+      null,
+    sizeMb:
+      primary.size && primary.size > 0
+        ? (primary.size / (1024 * 1024)).toFixed(1)
+        : null,
+  };
+}
+
 export async function getLatestReleaseInfo(): Promise<ReleaseDownloadInfo> {
+  const windowsFallback: WindowsReleaseInfo = {
+    downloadUrl: siteConfig.githubAllReleasesUrl,
+    releasesPageUrl: siteConfig.githubAllReleasesUrl,
+    checksumsFileUrl: siteConfig.githubAllReleasesUrl,
+    version: siteConfig.windowsBetaVersion,
+    fileName: null,
+    fileSizeMb: null,
+    sha256: null,
+    publishedAt: null,
+    hasDirectInstaller: false,
+  };
+
   const fallback: ReleaseDownloadInfo = {
     downloadUrl: siteConfig.githubReleasesUrl,
     releasesPageUrl: siteConfig.githubAllReleasesUrl,
@@ -152,21 +219,93 @@ export async function getLatestReleaseInfo(): Promise<ReleaseDownloadInfo> {
     releaseNotes: null,
     hasDirectApk: false,
     variants: [],
+    windowsRelease: windowsFallback,
   };
 
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${siteConfig.githubOwner}/${siteConfig.githubRepo}/releases/latest`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-        },
-        next: { revalidate: 600 },
-      }
-    );
+    const [latestRes, listRes] = await Promise.all([
+      fetch(
+        `https://api.github.com/repos/${siteConfig.githubOwner}/${siteConfig.githubRepo}/releases/latest`,
+        {
+          headers: { Accept: "application/vnd.github+json" },
+          next: { revalidate: 600 },
+        }
+      ),
+      fetch(
+        `https://api.github.com/repos/${siteConfig.githubOwner}/${siteConfig.githubRepo}/releases?per_page=15`,
+        {
+          headers: { Accept: "application/vnd.github+json" },
+          next: { revalidate: 600 },
+        }
+      ).catch(() => null),
+    ]);
 
-    if (!res.ok) return fallback;
-    const data = (await res.json()) as GitHubReleaseResponse;
+    const releaseList: GitHubReleaseResponse[] =
+      listRes && listRes.ok ? ((await listRes.json()) as GitHubReleaseResponse[]) : [];
+
+    // Locate latest Windows release (including pre-releases such as v0.1.0-beta.1)
+    let windowsRelease: WindowsReleaseInfo = windowsFallback;
+    if (Array.isArray(releaseList)) {
+      const winCandidate =
+        releaseList.find((r) => pickWindowsAsset(r.assets) !== null) ??
+        releaseList.find((r) => {
+          const tag = (r.tag_name ?? "").toLowerCase();
+          const title = (r.name ?? "").toLowerCase();
+          return (
+            tag.includes("beta") ||
+            tag.includes("win") ||
+            title.includes("windows") ||
+            title.includes("desktop")
+          );
+        });
+
+      if (winCandidate) {
+        const winChecksumAsset = (winCandidate.assets ?? []).find(
+          (a) =>
+            typeof a.name === "string" &&
+            a.name.toUpperCase() === "SHA256SUMS.TXT" &&
+            typeof a.browser_download_url === "string"
+        );
+        const picked = pickWindowsAsset(winCandidate.assets);
+        const winShaMap =
+          picked && !picked.sha256 && winChecksumAsset?.browser_download_url
+            ? await fetchSha256SumsMap(winChecksumAsset.browser_download_url)
+            : undefined;
+        const winWithHash = picked
+          ? {
+              ...picked,
+              sha256:
+                picked.sha256 ??
+                winShaMap?.get(picked.asset.name.toLowerCase()) ??
+                null,
+            }
+          : null;
+
+        windowsRelease = {
+          downloadUrl:
+            winWithHash?.asset.browser_download_url ??
+            winCandidate.html_url ??
+            windowsFallback.downloadUrl,
+          releasesPageUrl: winCandidate.html_url ?? windowsFallback.releasesPageUrl,
+          checksumsFileUrl:
+            winChecksumAsset?.browser_download_url ??
+            winCandidate.html_url ??
+            windowsFallback.checksumsFileUrl,
+          version: winCandidate.tag_name ?? siteConfig.windowsBetaVersion,
+          fileName: winWithHash?.asset.name ?? null,
+          fileSizeMb: winWithHash?.sizeMb ?? null,
+          sha256: winWithHash?.sha256 ?? null,
+          publishedAt: winCandidate.published_at ?? null,
+          hasDirectInstaller: Boolean(winWithHash?.asset.browser_download_url),
+        };
+      }
+    }
+
+    if (!latestRes.ok) {
+      return { ...fallback, windowsRelease };
+    }
+
+    const data = (await latestRes.json()) as GitHubReleaseResponse;
     const checksumAsset = (data.assets ?? []).find(
       (a) =>
         typeof a.name === "string" &&
@@ -211,6 +350,7 @@ export async function getLatestReleaseInfo(): Promise<ReleaseDownloadInfo> {
       releaseNotes: cleanNotes,
       hasDirectApk: Boolean(apkAsset?.browser_download_url),
       variants,
+      windowsRelease,
     };
   } catch {
     return fallback;

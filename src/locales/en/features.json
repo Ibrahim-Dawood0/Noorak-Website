@@ -1,7 +1,7 @@
 {
   "seo": {
-    "title": "All 15 Features of Noorak — Offline Adhan, Quran & Hadith App",
-    "description": "Explore Noorak's 15 offline worship features: native lockscreen Adhan, Post-Prayer Check-In, Uthmani Quran, 16,674 Hadiths FTS5, Salawat reminder, Ramadan, Hijri, and Zakat with zero ads.",
+    "title": "All 16 Features of Noorak — Android & Windows Offline Adhan, Quran & Hadith",
+    "description": "Explore Noorak's 16 offline worship features across Android & Windows Beta: native lockscreen Adhan, Win32 Sanctuary Deck v3 island, Uthmani Quran, 16,674 Hadiths FTS5, and Azkar — zero ads.",
     "keywords": [
       "Noorak features",
       "offline Hadith FTS5 app",
@@ -12,14 +12,14 @@
     ]
   },
   "lastUpdated": "Last updated: December 2026",
-  "eyebrow": "Complete Capabilities • 15 Integrated Features",
-  "title": "Everything for your daily worship — in one serene sanctuary",
-  "subtitle": "Every feature in Noorak is engineered offline-first with nocturnal calm, zero ads, and zero behavioral tracking.",
+  "eyebrow": "Complete Capabilities • 16 Integrated Features",
+  "title": "Everything for your daily worship — on mobile & desktop",
+  "subtitle": "Every feature in Noorak is engineered offline-first across Android, iOS & Windows Desktop Beta with nocturnal calm and zero ads.",
   "proofMetrics": [
     {
-      "value": "15",
+      "value": "16",
       "label": "Integrated Features",
-      "detail": "Prayer, Quran, Dhikr & Seasons"
+      "detail": "Mobile & Windows Desktop"
     },
     {
       "value": "16,674",
@@ -27,9 +27,9 @@
       "detail": "Instant FTS5 local search"
     },
     {
-      "value": "∞",
-      "label": "Infinite Adhan Engine",
-      "detail": "adhan2 & Swift BGTask"
+      "value": "159",
+      "label": "Automated QA Tests",
+      "detail": "Across 41 test suites"
     },
     {
       "value": "0",
@@ -41,7 +41,7 @@
   "scrollChaptersEyebrow": "Architectural Story • 4 Connected Chapters",
   "topicGuideLinkLabel": "Read deep-dive guide for this pillar",
   "categories": [
-    { "id": "all", "label": "All — Full Story (15)" },
+    { "id": "all", "label": "All — Full Story (16)" },
     { "id": "prayers", "label": "01 • Prayer & Adhan" },
     { "id": "sacred", "label": "02 • Quran, Hadith & Azkar" },
     { "id": "worship", "label": "03 • Tracking & Seasons" },
@@ -276,6 +276,19 @@
         "Locally bundled Cairo & Amiri fonts prevent silent startup requests.",
         "Open-source repository with SHA-256 verified APK builds."
       ]
+    },
+    {
+      "id": "windows-desktop-island",
+      "category": "worship",
+      "icon": "monitor",
+      "badge": "Windows Beta • v0.1.0-beta.1",
+      "title": "Windows Desktop & Sanctuary Deck v3 Island",
+      "desc": "Native Win32/Direct2D desktop experience uniting an always-readable Dynamic Island, Hero Cockpit, and System Tray at zero idle CPU.",
+      "bullets": [
+        "Three purposeful modes: Always Open Deck, Slim Countdown Pill (tnum), and Mini Rub el-Hizb Orb.",
+        "Contextual Azkar → Quran Wird/Hadith → Tasbeeh streaming with Ctrl+Alt+N and Ctrl+Alt+S hotkeys.",
+        "SanctuaryTopNavBar v2 (Ctrl+1..5), HeroDayArc timeline, and automatic timer freeze on lock, sleep, or fullscreen."
+      ]
     }
   ],
   "comparison": {
@@ -310,6 +323,11 @@
         "topic": "Trust & Verification",
         "typical": "Closed-source binaries with opaque permissions",
         "zad": "Open-source codebase with SHA-256 checksums for every APK"
+      },
+      {
+        "topic": "Desktop & Dynamic Island Experience",
+        "typical": "Mobile-only or distracting web-wrapper extensions",
+        "zad": "Native Windows Desktop Beta (v0.1.0-beta.1) with Win32/Direct2D Sanctuary Deck v3 & Tray"
       }
     ]
   },

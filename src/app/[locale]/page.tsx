@@ -98,6 +98,7 @@ export default async function LocalizedHomePage({
           <HeroSection
             locale={locale}
             messages={home.hero}
+            tagline={common.tagline}
             release={release}
             initialDownloadCount={dynamicData.downloadCount}
           />

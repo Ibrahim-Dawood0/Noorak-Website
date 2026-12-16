@@ -13,8 +13,11 @@ export const siteConfig = {
     return `https://github.com/${this.githubOwner}/${this.githubRepo}/releases`;
   },
   defaultVersion: "v1.1.0",
+  windowsBetaVersion: "v0.1.0-beta.1",
   minAndroidVersion: "Android 8.0+",
-  contentLastUpdatedIso: "2026-12-10",
+  minWindowsVersion: "Windows 10 / 11 (x64)",
+  androidAppId: "com.ibrahimnasser.noorak",
+  contentLastUpdatedIso: "2026-12-16",
   androidPackageId: process.env.NEXT_PUBLIC_ANDROID_PACKAGE_ID?.trim() || null,
   androidSha256Fingerprints: (process.env.ANDROID_SHA256_CERT_FINGERPRINTS || "")
     .split(",")

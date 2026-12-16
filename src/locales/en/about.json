@@ -26,9 +26,9 @@
     "title": "Worship deserves software that respects your focus and privacy",
     "paragraphs": [
       "Many Muslims struggle with three recurring issues in typical prayer apps: intrusive full-screen ads right before prayer, background location tracking sold to ad brokers, and Adhan audio cutting off after two seconds when the screen locks.",
-      "Noorak solves this from the ground up: an open-source app dedicated purely as Sadaqah Jariyah, running worship features offline on your device and using native Kotlin/Swift alarm engines so Adhan completes reliably over the lockscreen."
+      "Noorak solves this from the ground up: a multi-platform open-source app (Android, iOS & Windows Beta) dedicated as Sadaqah Jariyah, running worship features offline on your device using native Kotlin, Swift, and Win32/Direct2D engines — backed by 159 passing automated tests across 41 suites."
     ],
-    "waqfQuote": "﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا ﴾",
+    "waqfQuote": "﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴾",
     "waqfSource": "At-Tahrim: 8 — Inspiration behind the name 'Noorak' (Your Light)"
   },
   "pillarsSection": {
@@ -94,9 +94,9 @@
       },
       {
         "id": "native",
-        "title": "Infinite Native Alarm & Lockscreen Engine",
-        "tag": "adhan2 + Swift",
-        "description": "Self-replenishing native engine powered by adhan2 on Android and IosPrayerCalculator + BGTaskScheduler on iOS so Adhan, post-prayer check-ins, and reminders never stop."
+        "title": "Native Mobile & Windows Desktop Engines",
+        "tag": "Kotlin • Swift • Win32",
+        "description": "Self-replenishing adhan2 engine on Android and IosPrayerCalculator + BGTaskScheduler on iOS, alongside Windows v0.1.0-beta.1 featuring the Win32/Direct2D Sanctuary Deck v3 Dynamic Island and WindowsAlarmRuntime."
       }
     ]
   },

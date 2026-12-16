@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Check, CheckCircle2, Smartphone } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Monitor, Smartphone } from "lucide-react";
 import { GuideMessages } from "@/lib/i18n";
 import {
   ManuscriptCorners,
@@ -134,7 +134,11 @@ export function GuideBrandSection({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <OctagonalIconFrame active>
-                          <Smartphone className="h-4 w-4" />
+                          {brand.id === "windows" ? (
+                            <Monitor className="h-4 w-4" />
+                          ) : (
+                            <Smartphone className="h-4 w-4" />
+                          )}
                         </OctagonalIconFrame>
                         <div>
                           <div className="flex items-center gap-2">

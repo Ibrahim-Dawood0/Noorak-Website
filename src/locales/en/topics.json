@@ -6,7 +6,7 @@
   "relatedEyebrow": "Explore Noorak Hubs",
   "relatedTitle": "Dive deeper into every pillar of the Sanctuary",
   "downloadCta": "Download Noorak (Free APK)",
-  "featuresCta": "All 15 Features",
+  "featuresCta": "All 16 Features",
   "guideCta": "Phone Adhan Setup Guide",
   "hubs": {
     "prayer": {
@@ -101,6 +101,11 @@
             "feature": "Nearby Mosques finder",
             "spec": "OpenStreetMap / Overpass radius (1–5km) loaded strictly when screen opens",
             "offline": "Online on demand only"
+          },
+          {
+            "feature": "Windows Desktop & Sanctuary Deck v3",
+            "spec": "Native Win32/Direct2D Dynamic Island + System Tray & Hero Cockpit",
+            "offline": "100% On-Device"
           }
         ]
       },

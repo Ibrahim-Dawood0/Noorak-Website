@@ -46,35 +46,7 @@ export function HeroInteractivePhone({
         : "bg-[#070E0C]";
 
   return (
-    <div className="mx-auto flex w-full max-w-[316px] flex-col items-center sm:max-w-[344px] lg:max-w-[336px] xl:max-w-[354px] 2xl:max-w-[368px]">
-      {/* Clean External Scene Switcher — Exact Same Width as Phone Bezel */}
-      <div
-        role="tablist"
-        aria-label={m.nativeBadge}
-        className="mb-3 inline-flex w-full items-center rounded-2xl border border-[#D8B467]/30 bg-[#0A1713]/95 p-1 shadow-md sm:mb-3.5"
-      >
-        {sceneTabs.map((tab) => {
-          const active = scene === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setScene(tab.id)}
-              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] ${
-                active
-                  ? "bg-gradient-to-b from-[#E5C67E] to-[#C8A151] text-[#07141A] shadow-xs"
-                  : "text-[#A6B8B0] hover:bg-white/[0.04] hover:text-[#F5DFA4]"
-              }`}
-            >
-              {active && <RubElHizbMark className="h-2.5 w-2.5 shrink-0" />}
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
+    <div className="mx-auto flex w-full max-w-[322px] flex-col items-center sm:max-w-[336px]">
       {/* Full-Height Luxury Smartphone Bezel */}
       <SanctuaryPhoneFrame screenClassName={screenBg}>
         {/* Scene 1: Pixel-Faithful Real Home Screen */}
@@ -265,6 +237,35 @@ export function HeroInteractivePhone({
           </div>
         )}
       </SanctuaryPhoneFrame>
+
+      {/* Subtle Scene Switcher Docked Neatly Beneath Phone */}
+      <div
+        role="tablist"
+        aria-label={m.nativeBadge}
+        onClick={(e) => e.stopPropagation()}
+        className="mt-2.5 inline-flex w-full max-w-[290px] items-center rounded-full border border-[#D8B467]/25 bg-[#0A1511]/95 p-0.5 shadow-sm"
+      >
+        {sceneTabs.map((tab) => {
+          const active = scene === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setScene(tab.id)}
+              className={`inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] ${
+                active
+                  ? "bg-gradient-to-b from-[#216E5C] to-[#13473B] text-[#F5DFA4]"
+                  : "text-[#92A49B] hover:text-[#E5C67E]"
+              }`}
+            >
+              {active && <RubElHizbMark className="h-2 w-2 shrink-0" />}
+              <span className="truncate">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -74,33 +74,60 @@ export function ReleasesTimelineSection({
   const detectedArch = ctx?.detectedArch ?? null;
   const isAr = locale === "ar";
 
+  const fallbackItems: AppReleaseItem[] = [
+    {
+      id: "github-latest-fallback",
+      version: latestFallback.version,
+      release_type: "minor",
+      title_ar: t.fallbackTitle,
+      title_en: t.fallbackTitle,
+      summary_ar: latestFallback.releaseNotes ?? t.fallbackSummary,
+      summary_en: latestFallback.releaseNotes ?? t.fallbackSummary,
+      highlights_ar: [],
+      highlights_en: [],
+      apk_url: latestFallback.hasDirectApk ? latestFallback.downloadUrl : null,
+      github_release_url: latestFallback.releasesPageUrl,
+      is_featured: true,
+      is_published: true,
+      released_at:
+        latestFallback.publishedAt ??
+        `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+      created_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+      updated_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+    },
+    {
+      id: "github-windows-beta",
+      version: latestFallback.windowsRelease.version,
+      release_type: "minor",
+      title_ar: t.windowsFallbackTitle,
+      title_en: t.windowsFallbackTitle,
+      summary_ar: t.windowsFallbackSummary,
+      summary_en: t.windowsFallbackSummary,
+      highlights_ar: [],
+      highlights_en: [],
+      apk_url: latestFallback.windowsRelease.hasDirectInstaller
+        ? latestFallback.windowsRelease.downloadUrl
+        : null,
+      github_release_url: latestFallback.windowsRelease.releasesPageUrl,
+      is_featured: false,
+      is_published: true,
+      released_at:
+        latestFallback.windowsRelease.publishedAt ??
+        `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+      created_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+      updated_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
+    },
+  ];
+
+  const hasBetaInDb = releases.some((r) =>
+    r.version.toLowerCase().includes("beta")
+  );
   const items: AppReleaseItem[] =
     releases.length > 0
-      ? releases
-      : [
-          {
-            id: "github-latest-fallback",
-            version: latestFallback.version,
-            release_type: "minor",
-            title_ar: t.fallbackTitle,
-            title_en: t.fallbackTitle,
-            summary_ar: latestFallback.releaseNotes ?? t.fallbackSummary,
-            summary_en: latestFallback.releaseNotes ?? t.fallbackSummary,
-            highlights_ar: [],
-            highlights_en: [],
-            apk_url: latestFallback.hasDirectApk
-              ? latestFallback.downloadUrl
-              : null,
-            github_release_url: latestFallback.releasesPageUrl,
-            is_featured: true,
-            is_published: true,
-            released_at:
-              latestFallback.publishedAt ??
-              `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
-            created_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
-            updated_at: `${siteConfig.contentLastUpdatedIso}T00:00:00.000Z`,
-          },
-        ];
+      ? hasBetaInDb
+        ? releases
+        : [...releases, fallbackItems[1]]
+      : fallbackItems;
 
   const [activeIdx, setActiveIdx] = useState(0);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
@@ -177,13 +204,18 @@ export function ReleasesTimelineSection({
             const isLit = idx <= activeIdx;
             const isFocused = idx === activeIdx;
 
+            const isWindowsBeta =
+              item.id === "github-windows-beta" ||
+              item.version.toLowerCase().includes("beta");
+
             const downloadHref = item.apk_url
               ? buildTrackedDownloadPath({
                   source: "timeline",
                   locale,
                   version: item.version,
+                  platform: isWindowsBeta ? "windows" : "android",
                   target: item.apk_url,
-                  arch: detectedArch,
+                  arch: isWindowsBeta ? null : detectedArch,
                 })
               : null;
 
@@ -249,6 +281,11 @@ export function ReleasesTimelineSection({
                               <span className="inline-flex items-center gap-1 rounded-sm border border-[#D8B467]/45 bg-[#0C1713] px-2.5 py-1 text-[11px] font-bold text-[#F5DFA4]">
                                 <RubElHizbMark className="h-2.5 w-2.5 text-[#D8B467]" />
                                 <span>{t.latestBadge}</span>
+                              </span>
+                            )}
+                            {isWindowsBeta && (
+                              <span className="inline-flex items-center gap-1 rounded-sm border border-[#2A8772]/50 bg-[#102921] px-2.5 py-1 text-[11px] font-bold text-[#8CD9C3]">
+                                <span>{t.betaBadge}</span>
                               </span>
                             )}
                           </div>

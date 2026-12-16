@@ -7,15 +7,23 @@ const DEFAULT_SEO_KEYWORDS: Record<Locale, string[]> = {
   ar: [
     "نُورَك",
     "نورك",
+    "نور",
+    "تطبيق نور",
     "تطبيق نُورَك",
     "تطبيق إسلامي بدون إعلانات",
     "مواقيت الصلاة",
+    "صلاه",
     "أذان على شاشة القفل",
+    "اذان",
+    "مصحف",
     "القرآن الكريم",
+    "قران بدون نت",
     "أحاديث النبي ﷺ",
+    "احاديث",
     "صحيح البخاري ومسلم",
     "الصلاة على النبي ﷺ",
     "أذكار الصباح والمساء",
+    "برنامج أذان للكمبيوتر ويندوز",
     "اتجاه القبلة",
     "التقويم الهجري",
     "تحميل APK أندرويد",
@@ -23,10 +31,14 @@ const DEFAULT_SEO_KEYWORDS: Record<Locale, string[]> = {
   en: [
     "Noorak",
     "Noorak Islamic app",
+    "Noor Islamic app",
     "ad-free prayer app",
     "offline prayer times",
     "lockscreen Adhan",
+    "Windows Desktop Adhan app",
+    "Windows Dynamic Island Islamic app",
     "Uthmani Quran",
+    "Mushaf offline",
     "Prophet Muhammad Hadith",
     "Sahih Bukhari Muslim",
     "Salawat reminder",
@@ -44,7 +56,7 @@ function mergeKeywords(
   const merged = [...(customKeywords ?? []), ...DEFAULT_SEO_KEYWORDS[locale]];
   return Array.from(new Set(merged.map((k) => k.trim()).filter(Boolean))).slice(
     0,
-    18
+    24
   );
 }
 
@@ -147,7 +159,9 @@ export function buildHomeJsonLd(params: {
         "@id": `${baseUrl}/#org`,
         name: params.siteName,
         alternateName:
-          params.locale === "ar" ? siteConfig.appNameEn : siteConfig.appNameAr,
+          params.locale === "ar"
+            ? ["نورك", "نور", "تطبيق نور", "برنامج نورك", siteConfig.appNameEn]
+            : ["Noorak", "Noorak App", "Noor Islamic App", siteConfig.appNameAr, "نور"],
         url: baseUrl,
         logo: logoUrl,
         sameAs,
@@ -157,6 +171,10 @@ export function buildHomeJsonLd(params: {
         "@id": `${baseUrl}/#website`,
         url: baseUrl,
         name: params.siteName,
+        alternateName:
+          params.locale === "ar"
+            ? ["نورك", "نور", "تطبيق نُورَك للصلاة والأذان والقرآن والحديث"]
+            : ["Noorak — Prayer Times, Adhan, Quran & Hadith"],
         description: params.description,
         inLanguage: params.locale === "ar" ? "ar" : "en",
         publisher: { "@id": `${baseUrl}/#org` },
@@ -166,9 +184,11 @@ export function buildHomeJsonLd(params: {
         "@id": `${pageUrl}#app`,
         name: params.siteName,
         alternateName:
-          params.locale === "ar" ? siteConfig.appNameEn : siteConfig.appNameAr,
+          params.locale === "ar"
+            ? ["نورك", "نور", "تطبيق نور", "برنامج أذان نورك", siteConfig.appNameEn]
+            : ["Noorak", "Noor", "Noorak Desktop", siteConfig.appNameAr],
         description: params.description,
-        operatingSystem: "Android 8.0+",
+        operatingSystem: "Android 8.0+, Windows 10, Windows 11, iOS",
         applicationCategory: "LifestyleApplication",
         softwareVersion: params.releaseVersion,
         dateModified: siteConfig.contentLastUpdatedIso,
@@ -193,6 +213,7 @@ export function buildHomeJsonLd(params: {
                 "أذكار الصباح والمساء والنوم والاستيقاظ بمزامنة شاشة القفل وحصن المسلم",
                 "بوصلة القبلة التفاعلية ودليل المساجد القريبة عبر OpenStreetMap",
                 "لوحة إحصاءات العبادات والتقويم الهجري (±4 أيام) وإمساكية رمضان وتكبيرات العيد والزكاة",
+                "تطبيق سطح مكتب لنظام Windows (v0.1.0-beta.1 Beta) بجزيرة تفاعلية Win32/Direct2D (Sanctuary Deck v3)",
               ]
             : [
                 "Infinite offline native lockscreen Adhan engine (adhan2 / Swift)",
@@ -203,6 +224,7 @@ export function buildHomeJsonLd(params: {
                 "Timed Morning, Evening, Sleep & Waking Azkar synced two-way with lockscreen",
                 "Tactile Qibla compass and strictly on-demand Nearby Mosques map",
                 "Worship Analytics Dashboard, Hijri Calendar (±4d), Ramadan, Eid & Zakat tools",
+                "Windows Desktop Beta (v0.1.0-beta.1) featuring Win32/Direct2D Sanctuary Deck v3 Dynamic Island",
               ],
         offers: {
           "@type": "Offer",

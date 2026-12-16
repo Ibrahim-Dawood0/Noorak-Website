@@ -9,9 +9,14 @@ export interface ApkVariant {
   sha256?: string | null;
 }
 
+export type ClientPlatform = "android" | "windows" | "other";
+
 export interface DeviceDetectionResult {
   arch: ApkArch;
+  platform: ClientPlatform;
   isAndroid: boolean;
+  isWindows: boolean;
+  isDesktop: boolean;
   source: "client_hints" | "user_agent" | "platform" | "fallback";
 }
 
@@ -111,16 +116,44 @@ export function detectDeviceApkArchFromHeaders(headers: Headers): DeviceDetectio
   const chBitness = headers.get("sec-ch-ua-bitness") ?? "";
 
   const isAndroid = chPlatform.includes("android") || ua.toLowerCase().includes("android");
+  const isWindows =
+    !isAndroid &&
+    (chPlatform.includes("windows") ||
+      ua.toLowerCase().includes("windows") ||
+      ua.toLowerCase().includes("win64") ||
+      ua.toLowerCase().includes("wow64"));
+
   if (!isAndroid) {
-    return { arch: "universal", isAndroid: false, source: "fallback" };
+    return {
+      arch: "universal",
+      platform: isWindows ? "windows" : "other",
+      isAndroid: false,
+      isWindows,
+      isDesktop: isWindows || !/iphone|ipad|ipod|mobile/i.test(ua),
+      source: "fallback",
+    };
   }
 
   const matched = matchArchFromStrings(ua, "", chArch, chBitness);
   if (matched) {
-    return { arch: matched.arch, isAndroid: true, source: matched.source };
+    return {
+      arch: matched.arch,
+      platform: "android",
+      isAndroid: true,
+      isWindows: false,
+      isDesktop: false,
+      source: matched.source,
+    };
   }
 
-  return { arch: "universal", isAndroid: true, source: "fallback" };
+  return {
+    arch: "universal",
+    platform: "android",
+    isAndroid: true,
+    isWindows: false,
+    isDesktop: false,
+    source: "fallback",
+  };
 }
 
 interface NavigatorUAData {
@@ -138,7 +171,14 @@ interface NavigatorUAData {
  */
 export async function detectDeviceApkArchClient(): Promise<DeviceDetectionResult> {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
-    return { arch: "universal", isAndroid: false, source: "fallback" };
+    return {
+      arch: "universal",
+      platform: "other",
+      isAndroid: false,
+      isWindows: false,
+      isDesktop: false,
+      source: "fallback",
+    };
   }
 
   const ua = navigator.userAgent || "";
@@ -164,17 +204,47 @@ export async function detectDeviceApkArchClient(): Promise<DeviceDetectionResult
     }
   }
 
+  const lowerPlatformHint = chPlatform.toLowerCase();
+  const lowerUa = ua.toLowerCase();
+  const lowerNavPlatform = navPlatform.toLowerCase();
+
   const isAndroid =
-    chPlatform.toLowerCase().includes("android") || ua.toLowerCase().includes("android");
+    lowerPlatformHint.includes("android") || lowerUa.includes("android");
+  const isWindows =
+    !isAndroid &&
+    (lowerPlatformHint.includes("windows") ||
+      lowerNavPlatform.includes("win") ||
+      lowerUa.includes("windows"));
 
   if (!isAndroid) {
-    return { arch: "universal", isAndroid: false, source: "fallback" };
+    return {
+      arch: "universal",
+      platform: isWindows ? "windows" : "other",
+      isAndroid: false,
+      isWindows,
+      isDesktop: isWindows || !/iphone|ipad|ipod|android|mobile/i.test(lowerUa),
+      source: isWindows ? "platform" : "fallback",
+    };
   }
 
   const matched = matchArchFromStrings(ua, navPlatform, chArch, chBitness);
   if (matched) {
-    return { arch: matched.arch, isAndroid: true, source: matched.source };
+    return {
+      arch: matched.arch,
+      platform: "android",
+      isAndroid: true,
+      isWindows: false,
+      isDesktop: false,
+      source: matched.source,
+    };
   }
 
-  return { arch: "universal", isAndroid: true, source: "fallback" };
+  return {
+    arch: "universal",
+    platform: "android",
+    isAndroid: true,
+    isWindows: false,
+    isDesktop: false,
+    source: "fallback",
+  };
 }

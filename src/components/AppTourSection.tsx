@@ -8,6 +8,7 @@ import {
   Check,
   Clock,
   MapPin,
+  Monitor,
   Moon,
   ScrollText,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const TAB_ICONS = {
   seasons: Moon,
   mosques: MapPin,
   hadith: ScrollText,
+  desktop: Monitor,
 } as const;
 
 function getTourScreenshot(tabId: string) {

@@ -4,6 +4,7 @@ import {
   BarChart3,
   Check,
   Compass,
+  Monitor,
   Moon,
   Volume2,
 } from "lucide-react";
@@ -229,6 +230,54 @@ export function AppTourArtboards({
           <p className="mt-0.5 text-[10px] text-[#92A49B]">
             {tour.mosqueDemo.walkTime}
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeTabId === "desktop") {
+    return (
+      <div className="rounded-3xl border border-[#D8B467]/40 bg-gradient-to-b from-[#0E221B] via-[#0A1713] to-[#07100D] p-5 text-[#F4EFE4]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#D8B467]/45 bg-[#132922] px-2.5 py-0.5 text-[10px] font-bold text-[#F5DFA4]">
+            <Monitor className="h-3 w-3 text-[#D8B467]" />
+            <span>{tour.desktopDemo.badge}</span>
+          </span>
+          <span className="font-latin text-[10px] font-bold text-[#6EE7B7]">
+            {tour.desktopDemo.idleStat}
+          </span>
+        </div>
+
+        <div className="mt-4 rounded-full border border-[#D8B467]/50 bg-[#081511] px-3 py-1.5 shadow-md">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#FBF7EE]">
+              <RubElHizbMark className="h-3 w-3 text-[#D8B467]" />
+              <span>{tour.prayerNames.fajr} • 05:09</span>
+            </span>
+            <span className="font-latin rounded-full border border-[#D8B467]/40 bg-[#040B08] px-2 py-0.5 text-[10px] font-bold text-[#F5DFA4] tabular-nums">
+              10:31:20
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-[#D8B467]/25 bg-[#121622] p-3.5">
+          <p className="text-xs font-bold text-[#F5DFA4]">
+            {tour.desktopDemo.cockpitTitle}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#A9BBB2]">
+            {tour.desktopDemo.deckDesc}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-1.5 font-latin text-[9.5px] font-bold text-[#E0B866]">
+            <span className="rounded-sm border border-[#D8B467]/30 bg-[#07100D] px-2 py-0.5">
+              Ctrl+Alt+N
+            </span>
+            <span className="rounded-sm border border-[#D8B467]/30 bg-[#07100D] px-2 py-0.5">
+              Ctrl+Alt+S
+            </span>
+            <span className="rounded-sm border border-[#D8B467]/30 bg-[#07100D] px-2 py-0.5">
+              Ctrl+1..5
+            </span>
+          </div>
         </div>
       </div>
     );

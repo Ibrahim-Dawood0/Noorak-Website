@@ -8,6 +8,7 @@ export function buildTrackedDownloadPath(params: {
   version?: string;
   target?: string | null;
   arch?: ApkArch | null;
+  platform?: "android" | "windows";
 }): string {
   const query = new URLSearchParams({
     source: params.source,
@@ -15,6 +16,9 @@ export function buildTrackedDownloadPath(params: {
   });
   if (params.version) {
     query.set("version", params.version);
+  }
+  if (params.platform && params.platform !== "android") {
+    query.set("platform", params.platform);
   }
   if (params.arch) {
     query.set("arch", params.arch);

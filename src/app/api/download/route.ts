@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
     : "unknown";
 
   const locale = searchParams.get("locale") === "en" ? "en" : "ar";
+  const requestedPlatform = searchParams.get("platform") === "windows" ? "windows" : "android";
   const requestedVersion = searchParams.get("version")?.trim().slice(0, 40) || null;
   const requestedTarget = searchParams.get("target")?.trim() || null;
   const rawArch = searchParams.get("arch")?.trim() || null;
@@ -59,19 +60,34 @@ export async function GET(req: NextRequest) {
 
   const [latest, agg] = await Promise.all([
     getLatestReleaseInfo(),
-    requestedVersion ? getGitHubReleasesAggregate() : Promise.resolve(null),
+    requestedVersion && requestedPlatform !== "windows"
+      ? getGitHubReleasesAggregate()
+      : Promise.resolve(null),
   ]);
-  const version = requestedVersion || latest.version;
+  const version =
+    requestedPlatform === "windows"
+      ? requestedVersion || latest.windowsRelease.version
+      : requestedVersion || latest.version;
 
-  let targetUrl = latest.downloadUrl;
-  let fileName = latest.fileName;
+  let targetUrl =
+    requestedPlatform === "windows"
+      ? latest.windowsRelease.downloadUrl
+      : latest.downloadUrl;
+  let fileName =
+    requestedPlatform === "windows"
+      ? latest.windowsRelease.fileName ?? `noorak-windows-${latest.windowsRelease.version}`
+      : latest.fileName;
 
   const validRequestedTarget =
     requestedTarget && isAllowedGithubTarget(requestedTarget)
       ? requestedTarget
       : null;
 
-  if (validRequestedTarget) {
+  if (requestedPlatform === "windows") {
+    if (validRequestedTarget) {
+      targetUrl = validRequestedTarget;
+    }
+  } else if (validRequestedTarget) {
     targetUrl = validRequestedTarget;
     const lastSegment = validRequestedTarget.split("/").pop()?.split("?")[0] ?? null;
     if (lastSegment && lastSegment.toLowerCase().endsWith(".apk")) {
@@ -158,5 +174,6 @@ export async function GET(req: NextRequest) {
 
   const res = NextResponse.redirect(targetUrl, { status: 302 });
   res.headers.set("Cache-Control", "no-store, max-age=0");
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }

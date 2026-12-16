@@ -17,6 +17,7 @@ import {
   Heart,
   Layers,
   MapPin,
+  Monitor,
   Moon,
   ScrollText,
   ShieldCheck,
@@ -46,6 +47,7 @@ const FEATURE_ICONS = {
   "bar-chart": BarChart3,
   calendar: Calendar,
   moon: Moon,
+  monitor: Monitor,
   shield: ShieldCheck,
 } as const;
 

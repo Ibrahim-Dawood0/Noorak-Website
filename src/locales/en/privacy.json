@@ -21,13 +21,13 @@
     "Offline-First Core",
     "App Data Stays On Device"
   ],
-  "quickNavApp": "Mobile App Privacy",
+  "quickNavApp": "App Privacy (Mobile & Windows)",
   "quickNavWeb": "Official Website Privacy",
   "quickNavRights": "Your Rights & Contact",
   "appSection": {
-    "eyebrow": "Part 1: Mobile App (Android / iOS)",
+    "eyebrow": "Part 1: App (Android · iOS · Windows Desktop)",
     "title": "Runs locally on your device with no accounts or tracking",
-    "subtitle": "The app does not require registration or email sign-in. All worship progress and preferences remain stored locally on your device.",
+    "subtitle": "The app does not require registration or email sign-in. All worship progress and preferences remain stored locally on your phone or PC.",
     "cards": [
       {
         "title": "Local-First Storage & Offline Core",
@@ -51,17 +51,18 @@
         "title": "Exact Alarms & Lockscreen Adhan",
         "badge": "Adhan Reliability",
         "points": [
-          "Exact Alarms and lockscreen display permissions are used strictly to ring the Adhan on time even under battery optimization.",
-          "The app never accesses your microphone, camera, contacts, or personal files."
+          "Android permissions (SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, FOREGROUND_SERVICE_MEDIA_PLAYBACK) are used strictly to ring the Adhan on time over the lockscreen.",
+          "Under strict store compliance, restricted permissions (USE_EXACT_ALARM and REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) are explicitly excluded, and the app never accesses microphone, camera, or contacts.",
+          "On Windows Desktop (v0.1.0-beta.1), Sanctuary Deck v3 island timers pause automatically during lock, sleep, or fullscreen apps with zero background telemetry."
         ]
       },
       {
         "title": "Zero Ads, Least Privilege & File Integrity",
         "badge": "Zero Trackers",
         "points": [
-          "The app contains zero ad networks or behavioral analytics SDKs, and unnecessary permissions have been stripped under the principle of least privilege.",
+          "The app (com.ibrahimnasser.noorak) contains zero ad networks or behavioral analytics SDKs under strict least-privilege discipline.",
           "The INTERNET permission exists strictly for on-demand OpenStreetMap loading when you explicitly open Nearby Mosques, with zero background network calls.",
-          "Every official APK is published with a verifiable SHA-256 checksum on the website and GitHub Releases alongside auditable open-source code."
+          "Every official build is published with a verifiable SHA-256 checksum on the website and GitHub Releases alongside auditable open-source code."
         ]
       }
     ]

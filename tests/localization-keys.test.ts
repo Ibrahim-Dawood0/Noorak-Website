@@ -207,7 +207,7 @@ test("Domain-Specific Localization Rules", async (t) => {
     }
   });
 
-  await t.test("features catalog contains all 15 symmetric AR/EN items", () => {
+  await t.test("features catalog contains all 16 symmetric AR/EN items", () => {
     const featuresAr = readJson("ar", "features") as {
       chapters: Array<{ id: string; numeral: string; topicPath: string }>;
       items: Array<{ id: string; category: string; bullets: string[] }>;
@@ -216,8 +216,8 @@ test("Domain-Specific Localization Rules", async (t) => {
     assert.equal(featuresAr.chapters.length, 4);
     assert.equal(featuresEn.chapters.length, 4);
     const chapterIds = new Set(featuresAr.chapters.map((c) => c.id));
-    assert.equal(featuresAr.items.length, 15);
-    assert.equal(featuresEn.items.length, 15);
+    assert.equal(featuresAr.items.length, 16);
+    assert.equal(featuresEn.items.length, 16);
     for (let i = 0; i < featuresAr.items.length; i++) {
       assert.equal(featuresAr.items[i].id, featuresEn.items[i].id);
       assert.equal(featuresAr.items[i].category, featuresEn.items[i].category);

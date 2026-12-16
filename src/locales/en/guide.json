@@ -129,6 +129,17 @@
           "Open 'Alarms & reminders' and confirm it is enabled.",
           "On Android 14+, ensure Full-screen notifications and regular Notifications are allowed."
         ]
+      },
+      {
+        "id": "windows",
+        "brand": "Windows Desktop (Beta)",
+        "osName": "Windows 10 / 11 • v0.1.0-beta.1",
+        "summary": "Configure Noorak Desktop for Win32/Direct2D Sanctuary Deck v3 island, System Tray, and local Adhan alerts.",
+        "steps": [
+          "Open Noorak Settings to enable 'Launch at Startup' and pick your preferred Sanctuary Deck v3 mode (Open Deck / Slim Pill / Orb).",
+          "Drag the floating island horizontally along the top edge to snap center/left/right, or toggle it anytime via Ctrl+Alt+N.",
+          "Press Ctrl+Alt+S anywhere for quick Tasbeeh; closing the main window keeps Adhan Toast & audio active quietly in System Tray."
+        ]
       }
     ]
   },

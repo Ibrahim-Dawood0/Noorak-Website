@@ -1,17 +1,17 @@
 {
   "seo": {
-    "title": "Noorak — Prayer Times, Native Adhan, Quran & Hadith (Ad-Free)",
-    "description": "Offline Islamic companion: astronomical prayer times, native lockscreen Adhan that never cuts off, 114-Surah Uthmani Quran, 16,674 Hadiths, and Azkar with zero ads.",
+    "title": "Noorak — Prayer Times, Adhan, Uthmani Quran & Hadith (Android & Windows)",
+    "description": "Offline Islamic companion for Android and Windows Desktop: accurate prayer times, native lockscreen Adhan & Windows Sanctuary Deck v3 island, 114-Surah Uthmani Quran, 16,674 Hadiths, and Azkar — 100% ad-free.",
     "keywords": [
+      "Noorak",
       "Noorak Islamic app",
-      "offline prayer times Adhan",
-      "ad-free Muslim app",
+      "offline prayer times",
       "lockscreen Adhan engine",
       "Uthmani Quran offline",
       "Prophet Muhammad Hadith",
       "Salawat reminder app",
       "Morning Evening Azkar",
-      "Sadaqah Jariyah app"
+      "Windows Desktop prayer app"
     ]
   },
   "sectionRail": {
@@ -29,22 +29,82 @@
     ]
   },
   "hero": {
-    "waqfBadge": "Sadaqah Jariyah • 100% Free & Ad-Free",
-    "verse": "﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا ﴾",
+    "waqfBadge": "Sadaqah Jariyah • Android + Windows (Beta) • Zero Ads",
+    "verse": "﴿ رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴾",
     "verseSource": "At-Tahrim: 8",
     "title": "Your daily worship in a calm, nocturnal, trustworthy sanctuary",
-    "subtitle": "Offline astronomical prayer times, native Adhan playback that completes over the lockscreen, interactive morning & evening Azkar, and the complete Uthmani Quran — zero ads.",
+    "subtitle": "Offline astronomical prayer times, native Adhan playback that completes over lockscreen, Windows Sanctuary Deck v3 island, interactive Azkar, and the complete Uthmani Quran — zero ads.",
     "downloadApk": "Download Android APK",
+    "downloadWindows": "Download Windows (Beta)",
     "releaseFallback": "Download via GitHub Releases",
     "minAndroid": "Android 8.0+",
+    "minWindows": "Windows 10/11 • Beta",
     "downloadsLabel": "downloads",
     "autoDetectedBuild": "Auto-matched for your device",
+    "autoDetectedWindows": "Windows PC detected — Desktop Beta ready",
     "universalFallbackNote": "Universal APK — fits every Android phone",
     "whatsNew": "What's New?",
-    "scanQr": "Scan QR to Download",
-    "storesSoon": "Google Play & App Store — Coming Soon",
+    "scanQr": "Scan QR for Android",
+    "storesSoon": "Android & Windows (Beta) live • Google Play & App Store soon",
     "floatingNextPrayer": "Fajr in 04h 12m",
     "floatingLockOk": "Plays over Lockscreen ✓",
+    "mobileTabLabel": "Mobile (Android)",
+    "desktopTabLabel": "Desktop (Beta)",
+    "desktopMockup": {
+      "betaBadge": "BETA • v0.1.0-beta.1",
+      "windowTitle": "Noorak Desktop — Hero Cockpit",
+      "islandName": "Sanctuary Deck v3",
+      "islandModeDeck": "Open Deck",
+      "islandModePill": "Slim Pill",
+      "islandModeOrb": "Orb",
+      "trayLabel": "System Tray • Zero Idle CPU",
+      "cockpitTitle": "Daily Cockpit",
+      "dayArcLabel": "Day Arc: Fajr → Last Third",
+      "weeklyLog": "Weekly Log",
+      "hotkeyHint": "Ctrl+Alt+N Fold/Open  •  Ctrl+1..5 Tabs  •  Win32 Direct2D",
+      "quranNav": "Quran",
+      "azkarNav": "Azkar",
+      "hadithNav": "Hadith",
+      "statsNav": "Worship Stats",
+      "settingsNav": "Settings",
+      "lastThirdLabel": "Last Third: 01:02 AM",
+      "dayArcTitle": "Day Arc",
+      "todayAzkarLabel": "Today's Azkar",
+      "todayPrayersStat": "Today's Prayers",
+      "khatmaLabel": "Quran Khatma",
+      "khatmaSub": "Al-Fatihah • Juz 1",
+      "resumeWird": "Resume Wird",
+      "logAction": "Log",
+      "eveningAzkarTitle": "Evening Azkar",
+      "azkarNowBadge": "Now",
+      "azkarCompleted": "Completed Alhamdulillah",
+      "azkarCompletedSub": "May Allah accept it • Review or reset counter",
+      "wirdCardTitle": "Daily Quran Wird",
+      "wirdPageTag": "P.1 • Al-Fatihah",
+      "urgentCheckinText": "Now Time for Isha Prayer",
+      "openAppLabel": "Open Noorak",
+      "completeWirdLabel": "✓ Wird Done",
+      "tasbeehHeader": "Quick Tasbeeh",
+      "tasbeehPlusAction": "+1 Tasbeeh",
+      "switchFormulaLabel": "Switch Phrase",
+      "streamItems": [
+        {
+          "tag": "Surah Al-Fatihah (3–6)",
+          "text": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝",
+          "action": "✓ Wird Done"
+        },
+        {
+          "tag": "Quick Tasbeeh",
+          "text": "سُبْحَانَ اللَّهِ",
+          "action": "+1 Tasbeeh"
+        },
+        {
+          "tag": "Morning Azkar",
+          "text": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ",
+          "action": "✓ Dhikr Done"
+        }
+      ]
+    },
     "mockup": {
       "fajrStatus": "★ Fajr Prayer • 05:04 AM",
       "fajrTitle": "Fajr Prayer",
@@ -125,21 +185,27 @@
       "detail": "Privacy-first architecture"
     },
     {
-      "metric": "114",
-      "label": "Surahs Offline",
-      "detail": "Plus local prayer math"
+      "metric": "159",
+      "label": "Automated QA Tests",
+      "detail": "Across 41 test suites"
     },
     {
       "metric": "∞",
       "label": "Infinite Adhan Engine",
-      "detail": "adhan2 & Swift BGTask"
+      "detail": "Android · iOS · Windows Beta"
     }
   ],
   "appTour": {
-    "eyebrow": "Inside Six Sanctuary Worlds",
-    "title": "A cohesive worship flow crafted for focus, not noise",
-    "subtitle": "Explore the nocturnal Sanctuary screens, live city prayer previews, worship dashboard, and seasonal tools.",
+    "eyebrow": "Inside Seven Sanctuary Worlds",
+    "title": "A cohesive workflow across Mobile & Windows Desktop",
+    "subtitle": "Explore the nocturnal mobile screens, Win32 Dynamic Island deck, live city prayer previews, worship dashboard, and seasonal tools.",
     "citySwitcherLabel": "Preview city times:",
+    "desktopDemo": {
+      "badge": "Windows Beta • v0.1.0-beta.1",
+      "idleStat": "Zero Idle CPU",
+      "cockpitTitle": "Hero Cockpit + Sanctuary Deck v3",
+      "deckDesc": "Floats non-intrusively in 3 modes with C++ 1Hz countdown, freezing automatically on lock, sleep, or fullscreen apps."
+    },
     "quranDemo": {
       "header": "Surah Al-Fatihah • Makkiyah",
       "juz": "Juz 1",
@@ -240,14 +306,25 @@
           "Timed Azkar (with separate Sleep & Waking-Up) plus a full Duas library.",
           "Free & Wird Tasbeeh modes with tactile milestone haptics."
         ]
+      },
+      {
+        "id": "desktop",
+        "title": "Windows & Sanctuary Deck v3",
+        "badge": "Windows v0.1.0-beta.1",
+        "headline": "Native Win32/Direct2D Dynamic Island & Desktop Hero Cockpit",
+        "points": [
+          "Three intentional island modes: Always Open Deck, Slim Countdown Pill, and Mini Rub el-Hizb Orb.",
+          "Contextual Azkar → Quran Wird/Hadith → Quick Tasbeeh streaming with zero TabBar clutter.",
+          "System Tray + Ctrl+Alt+N / Ctrl+Alt+S / Ctrl+1..5 hotkeys with automatic lock & fullscreen freeze."
+        ]
       }
     ]
   },
   "featuresSection": {
     "eyebrow": "Craft & Architecture",
     "title": "Thoughtful engineering behind every daily moment",
-    "subtitle": "15 integrated features built under strict zero-clutter standards combining native speed with quiet clarity.",
-    "exploreAllCta": "Explore All 15 Features in Detail",
+    "subtitle": "16 integrated features engineered across mobile & desktop under strict zero-clutter standards.",
+    "exploreAllCta": "Explore All 16 Features in Detail",
     "cards": [
       {
         "id": "native",
@@ -299,6 +376,14 @@
         "badge": "16,674 Hadiths + Maps",
         "title": "Nearby Mosques & Hadith FTS5",
         "desc": "Swipeable OSM mosque deck alongside 16,674 offline Hadiths with instant FTS5 search.",
+        "techBadges": []
+      },
+      {
+        "id": "desktop",
+        "featured": false,
+        "badge": "Windows Beta • Deck v3",
+        "title": "Windows Desktop & Sanctuary Deck v3 Island",
+        "desc": "Native Win32/Direct2D floating Dynamic Island with 3 modes, Hero Cockpit, System Tray & zero idle CPU.",
         "techBadges": []
       }
     ]
@@ -404,6 +489,15 @@
           "Ensure Noorak is excluded from Sleeping or Deep Sleeping apps.",
           "Verify Notifications and Alarms & Reminders permissions remain allowed."
         ]
+      },
+      {
+        "id": "windows",
+        "name": "Windows 10/11 (Beta)",
+        "steps": [
+          "In Noorak Desktop Settings, enable 'Launch at Windows Startup' and choose your Sanctuary Deck v3 island mode.",
+          "Use Ctrl+Alt+N to fold/open the island, Ctrl+Alt+S for a quick Tasbeeh anywhere, and Ctrl+1..5 across tabs.",
+          "Closing the window minimizes quietly to the System Tray and timers freeze automatically on lock, sleep, or fullscreen."
+        ]
       }
     ],
     "privacyTitle": "Permissions & Privacy Ledger",
@@ -427,9 +521,12 @@
     "eyebrow": "Release Timeline",
     "title": "A living timeline of every Noorak release",
     "subtitle": "Follow new features, refinements, and reliability improvements shipped in each version.",
-    "fallbackTitle": "Current Release of Noorak",
+    "fallbackTitle": "Current Android Release of Noorak",
     "fallbackSummary": "Includes native lockscreen Adhan & Azkar, astronomical prayer times, Uthmani Quran, and Qibla compass.",
+    "windowsFallbackTitle": "Windows Desktop Beta Release",
+    "windowsFallbackSummary": "First Windows Desktop beta featuring the Win32/Direct2D Sanctuary Deck v3 Dynamic Island, Hero Cockpit, HeroDayArc, and System Tray.",
     "latestBadge": "Latest",
+    "betaBadge": "Beta",
     "downloadBtn": "Download Build",
     "githubBtn": "View on GitHub",
     "releaseTypes": {
@@ -500,8 +597,8 @@
         "a": "Yes. Every core worship feature works offline. Internet is only required for loading live nearby mosque map tiles."
       },
       {
-        "q": "What about the iOS / App Store version?",
-        "a": "Current GitHub Releases distribute the Android APK directly, while native SwiftUI Lockscreen extensions and Time-Sensitive notifications are implemented for upcoming macOS/iOS builds."
+        "q": "Is Noorak available for Windows Desktop and iOS?",
+        "a": "Yes. Stable Android APKs ship directly via GitHub Releases alongside the Windows Desktop Beta (v0.1.0-beta.1) featuring the Win32/Direct2D Sanctuary Deck v3 Dynamic Island and Hero Cockpit. Native iOS Time-Sensitive alerts and SwiftUI Lockscreen extensions are also built in the repository ahead of App Store publishing."
       },
       {
         "q": "Do Quran verses and Azkar stay in Arabic in English mode?",
@@ -525,6 +622,31 @@
     "badge": "Latest Build Hosted on GitHub Releases",
     "title": "Download Noorak Now",
     "subtitle": "Install the direct APK on Android 8.0+ — automatically matched to your device processor for a lighter download.",
+    "platformLabel": "Platform:",
+    "platformAndroidTab": "Android APK",
+    "platformWindowsTab": "Windows Desktop (Beta)",
+    "windowsBadge": "Desktop Beta Release • BETA",
+    "windowsTitle": "Download Noorak for Windows (Beta)",
+    "windowsSubtitle": "Native Windows companion pairing Hero Cockpit with the floating Win32/Direct2D Sanctuary Deck v3 Dynamic Island and System Tray at zero idle CPU.",
+    "windowsPrimaryBtn": "Download Windows Beta",
+    "windowsReleasesBtn": "Windows Release on GitHub",
+    "windowsAutoBanner": "Windows PC detected — showing the Windows Desktop Beta build automatically, with the verified Android APK QR code ready beside it for your phone.",
+    "windowsQrOverrideLabel": "For Your Android Phone (Scan QR)",
+    "windowsQrOverrideSub": "Verified Android APK • Auto-matches phone CPU on scan",
+    "windowsSpecs": [
+      {
+        "title": "Sanctuary Deck v3 (Win32 / Direct2D)",
+        "desc": "3 modes (Always Open Deck, Slim Countdown Pill, Mini Rub el-Hizb Orb) with Ctrl+Alt+N and Ctrl+Alt+S hotkeys."
+      },
+      {
+        "title": "Hero Cockpit & Day Arc (Ctrl+1..5)",
+        "desc": "5:7 desktop focus cockpit, horizontal Fajr-to-Last-Third timeline, and SanctuaryTopNavBar v2."
+      },
+      {
+        "title": "System Tray & Zero Idle Drain",
+        "desc": "Local 1Hz C++ countdown pauses automatically on lock, sleep, or fullscreen apps with Toast alerts."
+      }
+    ],
     "primaryBtn": "Download Latest APK",
     "allReleases": "All Releases",
     "shareBtn": "Copy Share Link",
