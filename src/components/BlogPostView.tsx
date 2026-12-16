@@ -30,7 +30,11 @@ import {
   extractMarkdownHeadings,
   MarkdownArticleBody,
 } from "./MarkdownArticleBody";
-import { ParallaxWatermark, ScrollProgressThread } from "./MotionSanctuary";
+import {
+  ParallaxWatermark,
+  ScrollProgressThread,
+  ScrollReveal,
+} from "./MotionSanctuary";
 import { SiteHeader } from "./SiteHeader";
 
 export function BlogPostView({
@@ -136,45 +140,51 @@ export function BlogPostView({
             <article className="space-y-8 lg:col-span-8">
               {/* GEO TL;DR Quick Answer Box */}
               {view.tldr && (
-                <div className="relative rounded-2xl border border-[#D8B467]/40 bg-[#0D1915] p-6">
-                  <ManuscriptCorners color="rgba(216, 180, 103, 0.45)" />
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#F5DFA4]">
-                    <RubElHizbMark className="h-3.5 w-3.5 text-[#D8B467]" />
-                    <span>{t.articlePage.tldrTitle}</span>
+                <ScrollReveal>
+                  <div className="relative rounded-2xl border border-[#D8B467]/40 bg-[#0D1915] p-6">
+                    <ManuscriptCorners color="rgba(216, 180, 103, 0.45)" />
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#F5DFA4]">
+                      <RubElHizbMark className="h-3.5 w-3.5 text-[#D8B467]" />
+                      <span>{t.articlePage.tldrTitle}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-[1.85] text-[#E6ECE9] sm:text-base">
+                      {view.tldr}
+                    </p>
                   </div>
-                  <p className="mt-3 text-sm leading-[1.85] text-[#E6ECE9] sm:text-base">
-                    {view.tldr}
-                  </p>
-                </div>
+                </ScrollReveal>
               )}
 
               {/* Safe Structured Markdown Body */}
-              <div className="rounded-2xl border border-[#D8B467]/20 bg-[#0A1410] p-6 sm:p-8">
-                <MarkdownArticleBody markdown={view.contentMd} />
-              </div>
+              <ScrollReveal delayMs={40}>
+                <div className="rounded-2xl border border-[#D8B467]/20 bg-[#0A1410] p-6 sm:p-8">
+                  <MarkdownArticleBody markdown={view.contentMd} />
+                </div>
+              </ScrollReveal>
 
               {/* Per-Article FAQ Section */}
               {view.faq.length > 0 && (
-                <div className="rounded-2xl border border-[#D8B467]/25 bg-[#0D1915] p-6 sm:p-8">
-                  <div className="flex items-center gap-2 border-b border-[#D8B467]/15 pb-3">
-                    <RubElHizbMark className="h-3.5 w-3.5 text-[#D8B467]" />
-                    <h2 className="font-sacred text-2xl font-bold text-[#F7F1E3]">
-                      {t.articlePage.faqTitle}
-                    </h2>
+                <ScrollReveal delayMs={60}>
+                  <div className="rounded-2xl border border-[#D8B467]/25 bg-[#0D1915] p-6 sm:p-8">
+                    <div className="flex items-center gap-2 border-b border-[#D8B467]/15 pb-3">
+                      <RubElHizbMark className="h-3.5 w-3.5 text-[#D8B467]" />
+                      <h2 className="font-sacred text-2xl font-bold text-[#F7F1E3]">
+                        {t.articlePage.faqTitle}
+                      </h2>
+                    </div>
+                    <div className="mt-5 divide-y divide-[#D8B467]/15">
+                      {view.faq.map((item, idx) => (
+                        <div key={idx} className="py-4 first:pt-0 last:pb-0">
+                          <h3 className="text-sm font-bold text-[#F5DFA4] sm:text-base">
+                            {item.q}
+                          </h3>
+                          <p className="mt-2 text-sm leading-relaxed text-[#B6C5BE]">
+                            {item.a}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="mt-5 divide-y divide-[#D8B467]/15">
-                    {view.faq.map((item, idx) => (
-                      <div key={idx} className="py-4 first:pt-0 last:pb-0">
-                        <h3 className="text-sm font-bold text-[#F5DFA4] sm:text-base">
-                          {item.q}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#B6C5BE]">
-                          {item.a}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                </ScrollReveal>
               )}
 
               {/* Back to Blog Index */}
@@ -272,34 +282,36 @@ export function BlogPostView({
 
           {/* Related Guides */}
           {relatedPosts.length > 0 && (
-            <div className="mt-14 border-t border-[#D8B467]/15 pt-10">
-              <h2 className="font-sacred text-2xl font-bold text-[#F7F1E3]">
-                {t.articlePage.relatedTitle}
-              </h2>
-              <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {relatedPosts.slice(0, 3).map((rel) => {
-                  const relView = pickLocalizedPost(rel, locale);
-                  return (
-                    <Link
-                      key={relView.slug}
-                      href={buildLocalizedPath(locale, `/blog/${relView.slug}`)}
-                      className="group rounded-2xl border border-[#D8B467]/20 bg-[#0A1410] p-5 transition-colors hover:border-[#D8B467]/55 hover:bg-[#0D1915]"
-                    >
-                      <span className="rounded-sm border border-[#D8B467]/25 px-2 py-0.5 text-[10.5px] font-bold text-[#D8B467]">
-                        {t.categories[relView.category]}
-                      </span>
-                      <h3 className="font-sacred mt-3 text-lg font-bold leading-snug text-[#F4EFE4] group-hover:text-[#F5DFA4]">
-                        {relView.title}
-                      </h3>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#6EE7B7]">
-                        <span>{t.readArticleBtn}</span>
-                        <ForwardArrow className="h-3 w-3" />
-                      </span>
-                    </Link>
-                  );
-                })}
+            <ScrollReveal>
+              <div className="mt-14 border-t border-[#D8B467]/15 pt-10">
+                <h2 className="font-sacred text-2xl font-bold text-[#F7F1E3]">
+                  {t.articlePage.relatedTitle}
+                </h2>
+                <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {relatedPosts.slice(0, 3).map((rel) => {
+                    const relView = pickLocalizedPost(rel, locale);
+                    return (
+                      <Link
+                        key={relView.slug}
+                        href={buildLocalizedPath(locale, `/blog/${relView.slug}`)}
+                        className="group rounded-2xl border border-[#D8B467]/20 bg-[#0A1410] p-5 transition-colors hover:border-[#D8B467]/55 hover:bg-[#0D1915]"
+                      >
+                        <span className="rounded-sm border border-[#D8B467]/25 px-2 py-0.5 text-[10.5px] font-bold text-[#D8B467]">
+                          {t.categories[relView.category]}
+                        </span>
+                        <h3 className="font-sacred mt-3 text-lg font-bold leading-snug text-[#F4EFE4] group-hover:text-[#F5DFA4]">
+                          {relView.title}
+                        </h3>
+                        <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#6EE7B7]">
+                          <span>{t.readArticleBtn}</span>
+                          <ForwardArrow className="h-3 w-3" />
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
           )}
         </section>
       </main>

@@ -20,7 +20,21 @@
   "readingTimeSuffix": "دقائق قراءة",
   "publishedPrefix": "نُشر في",
   "updatedPrefix": "آخر تحديث",
-  "emptyState": "لا توجد مقالات منشورة في هذا التصنيف حالياً.",
+  "emptyState": "لا توجد مقالات مطابقة لبحثك أو هذا التصنيف حالياً.",
+  "searchLabel": "ابحث في الأدلة والمقالات",
+  "searchPlaceholder": "ابحث بالعنوان أو الموضوع (الأذان، ويندوز، المصحف)...",
+  "clearFiltersBtn": "إظهار جميع المقالات",
+  "filterTitle": "تصفية حسب المحور",
+  "topicsNavTitle": "محاور نُورَك المتخصصة",
+  "heroLatestBtn": "اقرأ الدليل المميّز",
+  "statsMetrics": {
+    "articlesLabel": "دليل عملي ومقال",
+    "articlesDetail": "بصيغ بحثية متوافقة مع جوجل وAI",
+    "categoriesLabel": "تصنيفات متخصصة",
+    "categoriesDetail": "أندرويد، ويندوز، قرآن، وخصوصية",
+    "offlineLabel": "أدلة موثّقة",
+    "offlineDetail": "من واقع شيفرة التطبيق والمصادر"
+  },
   "categories": {
     "adhan_reliability": "موثوقية الأذان والهواتف",
     "desktop_windows": "سطح المكتب (Windows)",

@@ -20,7 +20,21 @@
   "readingTimeSuffix": "min read",
   "publishedPrefix": "Published",
   "updatedPrefix": "Updated",
-  "emptyState": "No published articles in this category yet.",
+  "emptyState": "No published guides match your search or category yet.",
+  "searchLabel": "Search guides & articles",
+  "searchPlaceholder": "Search by title or topic (Adhan, Windows, Quran)...",
+  "clearFiltersBtn": "Show all guides",
+  "filterTitle": "Filter by Topic",
+  "topicsNavTitle": "Specialized Noorak Hubs",
+  "heroLatestBtn": "Read Featured Guide",
+  "statsMetrics": {
+    "articlesLabel": "Practical Guides",
+    "articlesDetail": "Structured for Google & AI Search",
+    "categoriesLabel": "Core Categories",
+    "categoriesDetail": "Android, Windows, Quran & Privacy",
+    "offlineLabel": "Verified Guides",
+    "offlineDetail": "Backed directly by app architecture"
+  },
   "categories": {
     "adhan_reliability": "Adhan & Phone Reliability",
     "desktop_windows": "Windows Desktop (Beta)",
