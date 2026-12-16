@@ -232,6 +232,53 @@ test("Domain-Specific Localization Rules", async (t) => {
   await t.test("admin namespace has localized Arabic strings", () => {
     assert.ok(/[\u0600-\u06FF]/.test(adminAr.allAdmins));
   });
+
+  await t.test("Arabic public SEO titles, descriptions, and H1 include un-diacritized brand and stay compact", () => {
+    const arHomeFull = readJson("ar", "home") as {
+      seo: { title: string; description: string };
+      hero: { title: string };
+    };
+    assert.ok(arHomeFull.hero.title.includes("نورك"));
+    assert.ok(arHomeFull.hero.title.includes("صلاة"));
+    assert.ok(arHomeFull.hero.title.includes("القرآن"));
+
+    const namespaces = ["home", "features", "guide", "about", "privacy"] as const;
+    for (const ns of namespaces) {
+      const data = readJson("ar", ns) as {
+        seo: { title: string; description: string };
+      };
+      assert.ok(
+        data.seo.title.includes("نورك"),
+        `Arabic ${ns}.seo.title should contain un-diacritized 'نورك'`
+      );
+      assert.ok(
+        data.seo.title.length <= 62,
+        `Arabic ${ns}.seo.title too long (${data.seo.title.length} chars): ${data.seo.title}`
+      );
+      assert.ok(
+        data.seo.description.length <= 165,
+        `Arabic ${ns}.seo.description too long (${data.seo.description.length} chars)`
+      );
+    }
+
+    const topicsAr = readJson("ar", "topics") as {
+      hubs: Record<string, { seo: { title: string; description: string } }>;
+    };
+    for (const [id, hub] of Object.entries(topicsAr.hubs)) {
+      assert.ok(
+        hub.seo.title.includes("نورك"),
+        `Arabic topics.${id}.seo.title should contain un-diacritized 'نورك'`
+      );
+      assert.ok(
+        hub.seo.title.length <= 62,
+        `Arabic topics.${id}.seo.title too long (${hub.seo.title.length} chars)`
+      );
+      assert.ok(
+        hub.seo.description.length <= 165,
+        `Arabic topics.${id}.seo.description too long (${hub.seo.description.length} chars)`
+      );
+    }
+  });
 });
 
 test("i18n Path & Locale Helpers", async (t) => {

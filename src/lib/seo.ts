@@ -160,8 +160,37 @@ export function buildHomeJsonLd(params: {
         name: params.siteName,
         alternateName:
           params.locale === "ar"
-            ? ["نورك", "نور", "تطبيق نور", "برنامج نورك", siteConfig.appNameEn]
-            : ["Noorak", "Noorak App", "Noor Islamic App", siteConfig.appNameAr, "نور"],
+            ? [
+                "نورك",
+                "تطبيق نورك",
+                "نور",
+                "تطبيق نور",
+                "برنامج نورك",
+                siteConfig.appNameEn,
+              ]
+            : ["Noorak", "Noorak App", "Noor Islamic App", siteConfig.appNameAr, "نورك"],
+        knowsAbout:
+          params.locale === "ar"
+            ? [
+                "مواقيت الصلاة بدون نت",
+                "الأذان على شاشة القفل",
+                "القرآن الكريم بالرسم العثماني",
+                "الأحاديث النبوية",
+                "أذكار الصباح والمساء",
+                "اتجاه القبلة",
+                "التقويم الهجري",
+                "برنامج أذان للكمبيوتر ويندوز",
+              ]
+            : [
+                "Offline Islamic Prayer Times",
+                "Lockscreen Adhan Alarms",
+                "Uthmani Quran Reader",
+                "Prophetic Hadith Library",
+                "Morning and Evening Azkar",
+                "Qibla Compass",
+                "Hijri Calendar",
+                "Windows Desktop Islamic Companion",
+              ],
         url: baseUrl,
         logo: logoUrl,
         sameAs,
@@ -173,7 +202,7 @@ export function buildHomeJsonLd(params: {
         name: params.siteName,
         alternateName:
           params.locale === "ar"
-            ? ["نورك", "نور", "تطبيق نُورَك للصلاة والأذان والقرآن والحديث"]
+            ? ["نورك", "تطبيق نورك", "نور", "تطبيق نُورَك للصلاة والأذان والقرآن والحديث"]
             : ["Noorak — Prayer Times, Adhan, Quran & Hadith"],
         description: params.description,
         inLanguage: params.locale === "ar" ? "ar" : "en",
@@ -185,10 +214,10 @@ export function buildHomeJsonLd(params: {
         name: params.siteName,
         alternateName:
           params.locale === "ar"
-            ? ["نورك", "نور", "تطبيق نور", "برنامج أذان نورك", siteConfig.appNameEn]
-            : ["Noorak", "Noor", "Noorak Desktop", siteConfig.appNameAr],
+            ? ["نورك", "تطبيق نورك", "نور", "تطبيق نور", "أذان نورك", siteConfig.appNameEn]
+            : ["Noorak", "Noor", "Noorak App", siteConfig.appNameAr],
         description: params.description,
-        operatingSystem: "Android 8.0+, Windows 10, Windows 11, iOS",
+        operatingSystem: "Android 8.0+, iOS",
         applicationCategory: "LifestyleApplication",
         softwareVersion: params.releaseVersion,
         dateModified: siteConfig.contentLastUpdatedIso,
@@ -226,6 +255,49 @@ export function buildHomeJsonLd(params: {
                 "Worship Analytics Dashboard, Hijri Calendar (±4d), Ramadan, Eid & Zakat tools",
                 "Windows Desktop Beta (v0.1.0-beta.1) featuring Win32/Direct2D Sanctuary Deck v3 Dynamic Island",
               ],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+        },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${pageUrl}#desktop-app`,
+        name:
+          params.locale === "ar"
+            ? "نُورَك لسطح المكتب (برنامج نورك للكمبيوتر)"
+            : "Noorak for Windows Desktop",
+        alternateName:
+          params.locale === "ar"
+            ? [
+                "نورك ويندوز",
+                "برنامج نورك",
+                "برنامج أذان للكمبيوتر بدون نت",
+                "الجزيرة التفاعلية نورك",
+              ]
+            : [
+                "Noorak Desktop Beta",
+                "Noorak Sanctuary Deck v3",
+                "Windows Adhan App Offline",
+              ],
+        description:
+          params.locale === "ar"
+            ? "برنامج أذان ومواقيت صلاة وقرآن وأذكار لسطح المكتب (Windows 10/11) مع الجزيرة التفاعلية Win32/Direct2D وصينية النظام بدون إعلانات أو إنترنت."
+            : "Native Windows 10/11 offline prayer times, Adhan alerts, Hero Cockpit, and Win32/Direct2D Sanctuary Deck v3 Dynamic Island at zero idle CPU.",
+        operatingSystem: "Windows 10, Windows 11 (x64)",
+        applicationCategory: "LifestyleApplication",
+        softwareVersion: siteConfig.windowsBetaVersion,
+        dateModified: siteConfig.contentLastUpdatedIso,
+        isAccessibleForFree: true,
+        downloadUrl: `${baseUrl}/api/download?platform=windows`,
+        installUrl: `${baseUrl}${buildLocalizedPath(params.locale, "/#download")}`,
+        softwareHelp: `${baseUrl}${buildLocalizedPath(params.locale, "/guide")}`,
+        image: logoUrl,
+        author: { "@id": `${baseUrl}/#org` },
+        publisher: { "@id": `${baseUrl}/#org` },
+        inLanguage: ["ar", "en"],
         offers: {
           "@type": "Offer",
           price: "0",

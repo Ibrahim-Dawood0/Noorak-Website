@@ -615,6 +615,14 @@
       {
         "q": "Does Noorak include Ramadan tools, Eid Takbeerat, and daily Azkar offline?",
         "a": "Yes. Beyond daily prayers and Morning/Evening/Sleep/Wake Azkar synced two-way with the lockscreen, Noorak provides Ramadan Imsakiyah & Suhoor/Taraweeh alerts, Makkah Eid Takbeerat, tactile Tasbeeh, and Zakat calculation offline with zero ads."
+      },
+      {
+        "q": "How do I download the Noorak Android APK or the Windows Desktop Beta app?",
+        "a": "Click Download in the hero or download section: Android browsers automatically receive the verified APK matched to the device CPU (with Universal APK fallback), while Windows 10/11 visitors see the Desktop Beta build alongside an Android QR code."
+      },
+      {
+        "q": "How does Noorak differ from mainstream prayer time and Adhan apps?",
+        "a": "Noorak is an open-source Sadaqah Jariyah with zero ads, zero trackers, and no account lock-in. It runs Adhan on an isolated native AlarmClock engine that survives locked phones, bundles the Uthmani Quran and 16,674 Hadiths offline, and extends to Windows Desktop."
       }
     ]
   },

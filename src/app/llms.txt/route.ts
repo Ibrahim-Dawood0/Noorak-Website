@@ -10,22 +10,24 @@ export async function GET() {
     ? `- [Apple App Store](${siteConfig.appStoreUrl}): Official iOS store listing for Noorak.`
     : `- [Native Engine & Platform Architecture](${baseUrl}/en/about): Details on Android Kotlin Adhan engine, iOS SwiftUI/BGTask architecture, and Windows Desktop Beta.`;
 
-  const content = `# نُورَك / نور (Noorak) — Offline Islamic Worship Sanctuary (Android & Windows)
+  const content = `# نُورَك / نورك (Noorak) — Offline Islamic Worship Sanctuary (Android & Windows)
 
 > Noorak (نُورَك / نورك / تطبيق نور) is a 100% free, open-source, ad-free, tracker-free Islamic worship companion for Android, iOS, and Windows Desktop (Beta) dedicated as ongoing charity (Sadaqah Jariyah / صدقة جارية).
+
+تطبيق نُورَك (نورك) هو تطبيق إسلامي مجاني ومفتوح المصدر يعمل بدون نت وبلا إعلانات أو تتبع على أندرويد وآيفون وويندوز: يقدّم مواقيت الصلاة الفلكية الدقيقة، أذاناً أصلياً فوق شاشة القفل، المصحف الشريف بالرسم العثماني (114 سورة)، موسوعة 16,674 حديثاً نبوياً ببحث فوري، أذكار الصباح والمساء والنوم والاستيقاظ، بوصلة القبلة، التقويم الهجري (±4 أيام)، وضع رمضان والزكاة، وإصدار Windows التجريبي (${siteConfig.windowsBetaVersion}) بالجزيرة التفاعلية (Sanctuary Deck v3).
 
 Noorak combines a native lockscreen Adhan engine (14-day rolling astronomical calculation on Android via \`adhan2\`, \`AlarmManager.setAlarmClock\`, and isolated \`MediaPlayback\` foreground service), a **Windows Desktop Beta (${siteConfig.windowsBetaVersion})** featuring the Win32/Direct2D **Noorak Sanctuary Deck v3** interactive Dynamic Island and Hero Cockpit, a 16,674-Hadith offline SQLite FTS5 library (Bukhari, Muslim, Nawawi 40, Riyad Al-Salihin), the complete 114-Surah Uthmani Mushaf in bundled Amiri calligraphy, synchronized Morning/Evening/Post-Prayer/Sleep Azkar, offline Qibla compass, on-demand OpenStreetMap Nearby Mosques, Hijri calendar (±4 days), Ramadan Mode, and Zakat calculator — backed by 159 passing automated tests across 41 suites, zero ads, zero trackers, and SHA-256 verified builds.
 
 ## Arabic Pages (Primary)
 
-- [الصفحة الرئيسية وتحميل نُورَك للأندرويد وويندوز](${baseUrl}/): Home page, mobile & Windows Desktop mockup showcase, native Adhan reliability, SHA-256 verified downloads, and release timeline.
-- [جميع مميزات نُورَك (16 ميزة للموبايل وسطح المكتب)](${baseUrl}/features): Complete catalog of all 16 integrated offline Islamic worship features including Windows Sanctuary Deck v3.
-- [مواقيت الصلاة والأذان الأصيل واتجاه القبلة](${baseUrl}/prayer-times-adhan): Deep dive into offline prayer calculation (صلاة / أذان), native lockscreen Adhan alarms, spoken pre-Adhan alerts, post-prayer check-in, and Qibla compass.
-- [السنة النبوية و16,674 حديثاً شريفاً والصلاة على النبي والأذكار](${baseUrl}/hadith-prophetic-sunnah): Verified offline Hadith library (أحاديث / احاديث) with instant FTS5 search, Salawat reminder with Quiet Hours, Duas, and daily Azkar.
-- [القرآن الكريم بالرسم العثماني والأدوات الإسلامية](${baseUrl}/quran-islamic-tools): Full 30-Juz Uthmani Mushaf (مصحف / قرآن), Daily Wird & Khatma tracker, Hijri calendar, Ramadan Mode, Eid Takbeerat, and Zakat tools.
-- [دليل ضبط الأذان والبطارية للهواتف](${baseUrl}/guide): Step-by-step OEM Android battery & exact alarm setup guide (Samsung, Xiaomi, Huawei, Honor, Oppo, Realme, Vivo, OnePlus).
-- [عن نُورَك والمصادر الشرعية والهندسية](${baseUrl}/about): Project story, Sadaqah Jariyah mission, 159 QA tests architecture, and authentic Islamic data provenance.
-- [سياسة الخصوصية (التطبيق والموقع)](${baseUrl}/privacy): Zero-tracking privacy charter for Mobile (Android/iOS), Windows Desktop, and the official website.
+- [الصفحة الرئيسية وتحميل تطبيق نورك للأندرويد وويندوز](${baseUrl}/): معاينة الموبايل والكمبيوتر وتحميل نُورَك (نورك) APK ونسخة Windows Beta الموثقة بصمة SHA-256 — Home page, dual showcase, native Adhan reliability, and verified downloads.
+- [جميع مميزات تطبيق نورك (16 ميزة للموبايل وسطح المكتب)](${baseUrl}/features): دليل المميزات الكاملة لمواقيت الصلاة والأذان والقرآن والحديث والجزيرة التفاعلية — Complete catalog of all 16 integrated offline features.
+- [مواقيت الصلاة والأذان الأصيل واتجاه القبلة بدون نت](${baseUrl}/prayer-times-adhan): مواقيت الصلاة، الأذان فوق شاشة القفل، تنبيه ما قبل الأذان، متابعة «صلّيت ✓»، وبوصلة القبلة — Offline prayer calculation, native lockscreen Adhan, and Qibla compass.
+- [السنة النبوية و16,674 حديثاً شريفاً والصلاة على النبي والأذكار](${baseUrl}/hadith-prophetic-sunnah): صحيح البخاري ومسلم والأربعين النووية ببحث FTS5 بدون نت وتذكير «صلِّ على محمد ﷺ» وحصن المسلم — Verified offline Hadith library, Salawat reminder, and daily Azkar.
+- [القرآن الكريم بالرسم العثماني والأدوات الإسلامية](${baseUrl}/quran-islamic-tools): المصحف الشريف 114 سورة بخط Amiri، متتبع الوِرد والختمة، التقويم الهجري ±4 أيام، رمضان والزكاة — Uthmani Mushaf, Wird tracker, Hijri calendar, Ramadan Mode, and Zakat.
+- [حل مشكلة توقف الأذان — دليل ضبط الهواتف وويندوز](${baseUrl}/guide): خطوات ضبط البطارية والمنبهات الدقيقة لهواتف شاومي وسامسونج وهونر وهواوي وأوبو وويندوز — OEM battery & exact alarm setup guide.
+- [عن تطبيق نورك والمصادر الشرعية والهندسية](${baseUrl}/about): قصة الوقف الرقمي (صدقة جارية)، 159 اختبار جودة، وتوثيق المصادر الشرعية والحديثية — Project mission, Sadaqah Jariyah, and scholarly sources.
+- [سياسة الخصوصية لتطبيق نورك والموقع الرسمي](${baseUrl}/privacy): ميثاق انعدام الإعلانات والتتبع وتوضيح أذونات الأندرويد وويندوز والويب — Zero-tracking privacy charter for Mobile, Windows, and Web.
 
 ## English Pages
 
