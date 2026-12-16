@@ -64,6 +64,11 @@ export function FooterSection({
       icon: Smartphone,
     },
     {
+      href: buildLocalizedPath(locale, "/blog"),
+      label: f.links.blog,
+      icon: ScrollText,
+    },
+    {
       href: buildLocalizedPath(locale, "/privacy"),
       label: f.links.privacy,
       icon: ShieldCheck,

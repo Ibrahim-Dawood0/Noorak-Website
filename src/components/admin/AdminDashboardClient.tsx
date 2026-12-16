@@ -9,6 +9,7 @@ import {
   ArrowRight,
   BarChart3,
   Bell,
+  BookOpen,
   GitBranch,
   KeyRound,
   LayoutDashboard,
@@ -28,6 +29,7 @@ import {
   AdminRole,
   AdminUserItem,
   AppReleaseItem,
+  BlogPostItem,
   DownloadEventItem,
   FeedbackItem,
   SiteNoticeItem,
@@ -38,6 +40,7 @@ import { FeedbackTab } from "./FeedbackTab";
 import { LogsTab } from "./LogsTab";
 import { NoticesTab } from "./NoticesTab";
 import { AdminSectionId, OverviewTab } from "./OverviewTab";
+import { PostsTab } from "./PostsTab";
 import { ReleasesTab } from "./ReleasesTab";
 import { TeamAccountTab } from "./TeamAccountTab";
 
@@ -48,6 +51,8 @@ interface AdminDashboardClientProps {
   adminRole: AdminRole;
   hasServiceKey: boolean;
   feedbackItems: FeedbackItem[];
+  posts: BlogPostItem[];
+  postsSchemaMissing: boolean;
   releases: AppReleaseItem[];
   notices: SiteNoticeItem[];
   downloadEvents: DownloadEventItem[];
@@ -69,6 +74,8 @@ function AdminWorkspace({
   adminRole,
   hasServiceKey,
   initialFeedback,
+  initialPosts,
+  postsSchemaMissing,
   initialReleases,
   initialNotices,
   downloadEvents,
@@ -88,6 +95,8 @@ function AdminWorkspace({
   adminRole: AdminRole;
   hasServiceKey: boolean;
   initialFeedback: FeedbackItem[];
+  initialPosts: BlogPostItem[];
+  postsSchemaMissing: boolean;
   initialReleases: AppReleaseItem[];
   initialNotices: SiteNoticeItem[];
   downloadEvents: DownloadEventItem[];
@@ -101,6 +110,7 @@ function AdminWorkspace({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [feedbackItems, setFeedbackItems] = useState<FeedbackItem[]>(initialFeedback);
+  const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts);
   const [releases, setReleases] = useState<AppReleaseItem[]>(initialReleases);
   const [notices, setNotices] = useState<SiteNoticeItem[]>(initialNotices);
   const [admins, setAdmins] = useState<AdminUserItem[]>(initialAdmins);
@@ -132,6 +142,12 @@ function AdminWorkspace({
       label: "البلاغات والشكاوى",
       icon: MessageSquare,
       badge: newFeedbackCount > 0 ? newFeedbackCount : undefined,
+    },
+    {
+      id: "posts",
+      label: "المقالات والمدونة",
+      icon: BookOpen,
+      badge: posts.length > 0 ? posts.length : undefined,
     },
     {
       id: "releases",
@@ -367,6 +383,14 @@ function AdminWorkspace({
               onNotify={onNotify}
             />
           )}
+          {activeTab === "posts" && (
+            <PostsTab
+              posts={posts}
+              schemaMissing={postsSchemaMissing}
+              onPostsChange={setPosts}
+              onNotify={onNotify}
+            />
+          )}
           {activeTab === "releases" && (
             <ReleasesTab
               releases={releases}
@@ -452,6 +476,8 @@ export function AdminDashboardClient(props: AdminDashboardClientProps) {
         adminRole={props.adminRole}
         hasServiceKey={props.hasServiceKey}
         initialFeedback={props.feedbackItems}
+        initialPosts={props.posts}
+        postsSchemaMissing={props.postsSchemaMissing}
         initialReleases={props.releases}
         initialNotices={props.notices}
         downloadEvents={props.downloadEvents}

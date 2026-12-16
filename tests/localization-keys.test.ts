@@ -125,6 +125,7 @@ test("Modular Locale Files Completeness (src/locales/ar vs src/locales/en)", asy
     assert.ok(arFiles.includes("guide.json"));
     assert.ok(arFiles.includes("privacy.json"));
     assert.ok(arFiles.includes("topics.json"));
+    assert.ok(arFiles.includes("blog.json"));
     assert.ok(arFiles.includes("admin.json"));
   });
 
@@ -242,7 +243,7 @@ test("Domain-Specific Localization Rules", async (t) => {
     assert.ok(arHomeFull.hero.title.includes("صلاة"));
     assert.ok(arHomeFull.hero.title.includes("القرآن"));
 
-    const namespaces = ["home", "features", "guide", "about", "privacy"] as const;
+    const namespaces = ["home", "features", "guide", "about", "privacy", "blog"] as const;
     for (const ns of namespaces) {
       const data = readJson("ar", ns) as {
         seo: { title: string; description: string };
@@ -293,10 +294,12 @@ test("i18n Path & Locale Helpers", async (t) => {
     assert.equal(buildLocalizedPath("ar", "/"), "/");
     assert.equal(buildLocalizedPath("ar", "/guide"), "/guide");
     assert.equal(buildLocalizedPath("ar", "/features"), "/features");
+    assert.equal(buildLocalizedPath("ar", "/blog"), "/blog");
     assert.equal(buildLocalizedPath("ar", "/#download"), "/#download");
     assert.equal(buildLocalizedPath("en", "/"), "/en");
     assert.equal(buildLocalizedPath("en", "/guide"), "/en/guide");
     assert.equal(buildLocalizedPath("en", "/features"), "/en/features");
+    assert.equal(buildLocalizedPath("en", "/blog"), "/en/blog");
     assert.equal(buildLocalizedPath("en", "/#download"), "/en#download");
   });
 

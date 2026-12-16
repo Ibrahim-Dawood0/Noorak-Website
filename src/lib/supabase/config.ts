@@ -104,6 +104,47 @@ export interface AdminLogItem {
   created_at: string;
 }
 
+export type BlogPostCategory =
+  | "adhan_reliability"
+  | "desktop_windows"
+  | "quran_hadith"
+  | "privacy_seasons";
+
+export type BlogPostStatus = "draft" | "published";
+
+export interface BlogFaqItem {
+  q: string;
+  a: string;
+}
+
+export interface BlogPostItem {
+  id: string;
+  slug: string;
+  category: BlogPostCategory;
+  status: BlogPostStatus;
+  title_ar: string;
+  title_en: string | null;
+  excerpt_ar: string;
+  excerpt_en: string | null;
+  tldr_ar: string | null;
+  tldr_en: string | null;
+  content_md_ar: string;
+  content_md_en: string | null;
+  seo_title_ar: string | null;
+  seo_title_en: string | null;
+  seo_description_ar: string | null;
+  seo_description_en: string | null;
+  seo_keywords_ar: string[];
+  seo_keywords_en: string[];
+  faq_ar: BlogFaqItem[];
+  faq_en: BlogFaqItem[];
+  reading_minutes: number;
+  is_featured: boolean;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 function cleanEnvString(val: string | undefined): string {
   if (!val) return "";
   let trimmed = val.trim();

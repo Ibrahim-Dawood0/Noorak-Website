@@ -1,0 +1,44 @@
+{
+  "seo": {
+    "title": "Noorak Guides & Articles — Adhan, Quran, Windows & Privacy",
+    "description": "Practical offline guides from Noorak: fixing silent lockscreen Adhan on Android, Windows Desktop Dynamic Island, Uthmani Quran & 16,674 Hadiths offline, and zero-tracking privacy.",
+    "keywords": [
+      "Noorak guides",
+      "fix silent Android Adhan",
+      "Windows Desktop Adhan app",
+      "offline Quran and Hadith",
+      "zero tracking prayer app",
+      "Noorak Islamic blog"
+    ]
+  },
+  "eyebrow": "Guides & Editorial Library",
+  "title": "Practical guides for calm, reliable worship on Phone & Desktop",
+  "subtitle": "Deep articles solving everyday challenges: keeping Adhan reliable on locked Android devices, using Noorak on Windows Desktop, offline Quran & Hadith search, and safeguarding location privacy.",
+  "allCategories": "All",
+  "featuredBadge": "Featured Guide",
+  "readArticleBtn": "Read Full Guide",
+  "readingTimeSuffix": "min read",
+  "publishedPrefix": "Published",
+  "updatedPrefix": "Updated",
+  "emptyState": "No published articles in this category yet.",
+  "categories": {
+    "adhan_reliability": "Adhan & Phone Reliability",
+    "desktop_windows": "Windows Desktop (Beta)",
+    "quran_hadith": "Quran, Hadith & Azkar",
+    "privacy_seasons": "Privacy, Hijri & Seasons"
+  },
+  "articlePage": {
+    "backToBlog": "Back to All Guides",
+    "tldrTitle": "Quick Summary (TL;DR)",
+    "tocTitle": "On This Guide",
+    "ctaTitle": "Download Noorak Free — Zero Ads",
+    "ctaDesc": "Astronomical prayer times, lockscreen Adhan, Uthmani Quran, 16,674 Hadiths offline, and Windows Sanctuary Deck v3.",
+    "ctaDownload": "Download Noorak",
+    "ctaGuide": "Android Setup Guide",
+    "faqTitle": "Frequently Asked Questions",
+    "relatedTitle": "Related Guides",
+    "hubPrayer": "Prayer Times, Adhan & Qibla Hub",
+    "hubHadith": "Hadith, Salawat & Azkar Hub",
+    "hubQuran": "Quran, Hijri & Ramadan Hub"
+  }
+}

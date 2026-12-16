@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
+import { getPublishedBlogPosts } from "@/lib/blog";
+
+export const revalidate = 60;
 
 export async function GET() {
   const baseUrl = siteConfig.siteUrl;
+  const posts = await getPublishedBlogPosts();
   const playLine = siteConfig.googlePlayUrl
     ? `- [Google Play Store](${siteConfig.googlePlayUrl}): Official Android store listing (\`${siteConfig.androidAppId}\`).`
     : `- [Android Direct APK Download](${baseUrl}/api/download): Auto-matched device APK download for \`${siteConfig.androidAppId}\` (Google Play listing pending).`;
@@ -22,6 +26,7 @@ Noorak combines a native lockscreen Adhan engine (14-day rolling astronomical ca
 
 - [الصفحة الرئيسية وتحميل تطبيق نورك للأندرويد وويندوز](${baseUrl}/): معاينة الموبايل والكمبيوتر وتحميل نُورَك (نورك) APK ونسخة Windows Beta الموثقة بصمة SHA-256 — Home page, dual showcase, native Adhan reliability, and verified downloads.
 - [جميع مميزات تطبيق نورك (16 ميزة للموبايل وسطح المكتب)](${baseUrl}/features): دليل المميزات الكاملة لمواقيت الصلاة والأذان والقرآن والحديث والجزيرة التفاعلية — Complete catalog of all 16 integrated offline features.
+- [مقالات وأدلة تطبيق نورك](${baseUrl}/blog): أدلة عملية لحل توقف الأذان، برنامج نُورَك لويندوز، المصحف والحديث بلا نت، والخصوصية — Practical guides covering Adhan reliability, Windows Desktop, Quran/Hadith, and privacy.
 - [مواقيت الصلاة والأذان الأصيل واتجاه القبلة بدون نت](${baseUrl}/prayer-times-adhan): مواقيت الصلاة، الأذان فوق شاشة القفل، تنبيه ما قبل الأذان، متابعة «صلّيت ✓»، وبوصلة القبلة — Offline prayer calculation, native lockscreen Adhan, and Qibla compass.
 - [السنة النبوية و16,674 حديثاً شريفاً والصلاة على النبي والأذكار](${baseUrl}/hadith-prophetic-sunnah): صحيح البخاري ومسلم والأربعين النووية ببحث FTS5 بدون نت وتذكير «صلِّ على محمد ﷺ» وحصن المسلم — Verified offline Hadith library, Salawat reminder, and daily Azkar.
 - [القرآن الكريم بالرسم العثماني والأدوات الإسلامية](${baseUrl}/quran-islamic-tools): المصحف الشريف 114 سورة بخط Amiri، متتبع الوِرد والختمة، التقويم الهجري ±4 أيام، رمضان والزكاة — Uthmani Mushaf, Wird tracker, Hijri calendar, Ramadan Mode, and Zakat.
@@ -39,6 +44,15 @@ Noorak combines a native lockscreen Adhan engine (14-day rolling astronomical ca
 - [Android Brand Battery & Alarm Setup Guide](${baseUrl}/en/guide): OEM setup steps to ensure reliable lockscreen Adhan across Android manufacturers.
 - [About Noorak & Authentic Sources](${baseUrl}/en/about): Mission, open-source transparency, 159-test architecture, and verified scholarly sources.
 - [Privacy Policy (Mobile, Windows & Web)](${baseUrl}/en/privacy): Strict least-privilege permission disclosure (excluding restricted \`USE_EXACT_ALARM\`) and zero-tracking guarantee.
+
+## Guides & Articles (/blog)
+
+${posts
+  .map(
+    (post) =>
+      `- [${post.title_ar}](${baseUrl}/blog/${post.slug}): ${post.excerpt_ar}${post.title_en ? ` | ${post.title_en}` : ""}`
+  )
+  .join("\n")}
 
 ## Downloads & Distribution
 

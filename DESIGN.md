@@ -146,7 +146,7 @@ Reusable primitives live in [src/components/GeometricMotifs.tsx](file:///e:/Isla
 - **Header ([SiteHeader.tsx](file:///e:/Islamic_Project/islamic_app_landing/src/components/SiteHeader.tsx)):**
   - Collapsible top Basmala frieze (`بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ`) that retracts on scroll (`window.scrollY > 28`).
   - Solid high-opacity obsidian bar (`bg-[#060E0B]/96`) — no heavy backdrop blur.
-  - Strictly **5 top-level pages** (`Home`, `Features`, `Guide`, `About`, `Privacy`) inside a framed nav ribbon using a **gold bottom underline + `RubElHizbMark`** for the active page (keeping the emerald Download CTA visually distinct).
+  - Strictly **5 top-level pages** (`Home`, `Features`, `Guide`, `Blog`, `About`) inside a framed nav ribbon using a **gold bottom underline + `RubElHizbMark`** for the active page (keeping the emerald Download CTA visually distinct and `Privacy` cleanly anchored in the Footer).
   - Clicking the brand logo on Home smoothly scrolls to `#top`; on subpages navigates to `/#top`.
   - Mobile drawer supports Escape key, backdrop click-outside dismiss, and auto-close at `lg` (`1024px`).
 - **Footer ([FooterSection.tsx](file:///e:/Islamic_Project/islamic_app_landing/src/components/FooterSection.tsx)):**

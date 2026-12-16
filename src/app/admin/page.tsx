@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { normalizeBlogPostRow } from "@/lib/blog";
 import { getGitHubReleasesAggregate } from "@/lib/github-release";
 import {
   AdminLogItem,
   AdminUserItem,
   AppReleaseItem,
+  BlogPostItem,
   DownloadEventItem,
   FeedbackItem,
   SiteNoticeItem,
@@ -28,6 +30,7 @@ export default async function AdminPage() {
 
   const [
     feedbackRes,
+    postsRes,
     releasesRes,
     noticesRes,
     downloadsRes,
@@ -41,6 +44,12 @@ export default async function AdminPage() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(200),
+    auth.supabase
+      .from("blog_posts")
+      .select("*")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(100),
     auth.supabase
       .from("app_releases")
       .select("*")
@@ -74,6 +83,10 @@ export default async function AdminPage() {
   ]);
 
   const feedbackItems = (feedbackRes.data ?? []) as FeedbackItem[];
+  const postsSchemaMissing = Boolean(postsRes.error);
+  const posts: BlogPostItem[] = (postsRes.data ?? []).map((row) =>
+    normalizeBlogPostRow(row as Record<string, unknown>)
+  );
   const releases = (releasesRes.data ?? []) as AppReleaseItem[];
   const notices = (noticesRes.data ?? []) as SiteNoticeItem[];
   const downloadEvents = (downloadsRes.data ?? []) as DownloadEventItem[];
@@ -92,6 +105,8 @@ export default async function AdminPage() {
       adminRole={auth.admin.role}
       hasServiceKey={hasServiceSupabaseEnv()}
       feedbackItems={feedbackItems}
+      posts={posts}
+      postsSchemaMissing={postsSchemaMissing}
       releases={releases}
       notices={notices}
       downloadEvents={downloadEvents}

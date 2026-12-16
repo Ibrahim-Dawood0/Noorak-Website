@@ -1,5 +1,6 @@
 import type adminAr from "@/locales/ar/admin.json";
 import type aboutAr from "@/locales/ar/about.json";
+import type blogAr from "@/locales/ar/blog.json";
 import type commonAr from "@/locales/ar/common.json";
 import type featuresAr from "@/locales/ar/features.json";
 import type guideAr from "@/locales/ar/guide.json";
@@ -19,6 +20,7 @@ export type AboutMessages = typeof aboutAr;
 export type GuideMessages = typeof guideAr;
 export type PrivacyMessages = typeof privacyAr;
 export type TopicsMessages = typeof topicsAr;
+export type BlogMessages = typeof blogAr;
 export type TopicHubId = keyof TopicsMessages["hubs"];
 export type AdminMessages = typeof adminAr;
 
@@ -59,6 +61,10 @@ const loaders = {
     ar: () => import("@/locales/ar/topics.json").then((m) => m.default as TopicsMessages),
     en: () => import("@/locales/en/topics.json").then((m) => m.default as TopicsMessages),
   },
+  blog: {
+    ar: () => import("@/locales/ar/blog.json").then((m) => m.default as BlogMessages),
+    en: () => import("@/locales/en/blog.json").then((m) => m.default as BlogMessages),
+  },
   admin: {
     ar: () => import("@/locales/ar/admin.json").then((m) => m.default as AdminMessages),
     en: () => import("@/locales/en/admin.json").then((m) => m.default as AdminMessages),
@@ -91,6 +97,10 @@ export async function getPrivacyMessages(locale: Locale): Promise<PrivacyMessage
 
 export async function getTopicsMessages(locale: Locale): Promise<TopicsMessages> {
   return loaders.topics[locale]();
+}
+
+export async function getBlogMessages(locale: Locale): Promise<BlogMessages> {
+  return loaders.blog[locale]();
 }
 
 export async function getAdminMessages(locale: Locale): Promise<AdminMessages> {

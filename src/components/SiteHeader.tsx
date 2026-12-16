@@ -17,7 +17,7 @@ import { ManuscriptCorners, RubElHizbMark } from "./GeometricMotifs";
 interface SiteHeaderProps {
   locale: Locale;
   messages: CommonMessages;
-  activePage: "home" | "features" | "about" | "guide" | "privacy";
+  activePage: "home" | "features" | "about" | "guide" | "blog" | "privacy";
 }
 
 export function SiteHeader({ locale, messages, activePage }: SiteHeaderProps) {
@@ -102,14 +102,14 @@ export function SiteHeader({ locale, messages, activePage }: SiteHeaderProps) {
       label: messages.nav.guide,
     },
     {
+      id: "blog" as const,
+      href: buildLocalizedPath(locale, "/blog"),
+      label: messages.nav.blog,
+    },
+    {
       id: "about" as const,
       href: buildLocalizedPath(locale, "/about"),
       label: messages.nav.about,
-    },
-    {
-      id: "privacy" as const,
-      href: buildLocalizedPath(locale, "/privacy"),
-      label: messages.nav.privacy,
     },
   ];
 

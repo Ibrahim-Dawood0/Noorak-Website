@@ -15,6 +15,7 @@
     "home": "Home",
     "about": "About",
     "guide": "Adhan Guide",
+    "blog": "Blog",
     "privacy": "Privacy",
     "switchLocaleLabel": "عربي",
     "switchLocaleAria": "Switch to Arabic language",
@@ -44,6 +45,7 @@
       "features": "All Features (16)",
       "about": "About Noorak",
       "guide": "Phone Adhan Setup Guide",
+      "blog": "Guides & Blog",
       "privacy": "Privacy Policy",
       "feedback": "Feedback & Bug Reports"
     }

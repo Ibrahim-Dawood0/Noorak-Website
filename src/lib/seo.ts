@@ -443,3 +443,91 @@ export function buildSubpageJsonLd(params: {
     "@graph": graph,
   };
 }
+
+export function buildBlogPostJsonLd(params: {
+  locale: Locale;
+  slug: string;
+  title: string;
+  description: string;
+  articleType: "Article" | "TechArticle";
+  homeLabel: string;
+  blogLabel: string;
+  datePublished: string;
+  dateModified: string;
+  keywords?: readonly string[];
+  faqItems?: ReadonlyArray<{ q: string; a: string }>;
+}) {
+  const baseUrl = siteConfig.siteUrl;
+  const homeUrl = `${baseUrl}${buildLocalizedPath(params.locale, "/")}`;
+  const blogUrl = `${baseUrl}${buildLocalizedPath(params.locale, "/blog")}`;
+  const postUrl = `${baseUrl}${buildLocalizedPath(params.locale, `/blog/${params.slug}`)}`;
+  const logoUrl = `${baseUrl}/images/app_logo.png`;
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      "@type": params.articleType,
+      "@id": `${postUrl}#article`,
+      url: postUrl,
+      headline: params.title,
+      name: params.title,
+      description: params.description,
+      datePublished: params.datePublished,
+      dateModified: params.dateModified,
+      inLanguage: params.locale === "ar" ? "ar" : "en",
+      image: logoUrl,
+      ...(params.keywords && params.keywords.length > 0
+        ? { keywords: params.keywords.join(", ") }
+        : {}),
+      author: { "@id": `${baseUrl}/#org` },
+      publisher: { "@id": `${baseUrl}/#org` },
+      isPartOf: { "@id": `${baseUrl}/#website` },
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": postUrl,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: params.homeLabel,
+          item: homeUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: params.blogLabel,
+          item: blogUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: params.title,
+          item: postUrl,
+        },
+      ],
+    },
+  ];
+
+  if (params.faqItems && params.faqItems.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${postUrl}#faq`,
+      mainEntity: params.faqItems.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}

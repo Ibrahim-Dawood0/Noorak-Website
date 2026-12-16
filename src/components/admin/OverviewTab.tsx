@@ -22,6 +22,7 @@ import { DailyDownloadsChart } from "./AdminUi";
 export type AdminSectionId =
   | "overview"
   | "feedback"
+  | "posts"
   | "releases"
   | "downloads"
   | "notices"
