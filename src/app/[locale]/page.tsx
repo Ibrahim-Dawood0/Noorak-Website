@@ -112,6 +112,8 @@ export default async function LocalizedHomePage({
           <InteractiveLockscreenShowcase
             locale={locale}
             messages={home.spotlight}
+            desktopMockup={home.hero.desktopMockup}
+            mockup={home.hero.mockup}
           />
           <AppTourSection locale={locale} messages={home.appTour} />
           <GoldHairlineDivider />

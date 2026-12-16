@@ -142,6 +142,12 @@ body {
     transform-origin: top center;
     margin-bottom: -98px;
   }
+
+  .sanctuary-lockscreen-fit {
+    transform: scale(0.86);
+    transform-origin: top center;
+    margin-bottom: -86px;
+  }
 }
 
 @media (min-width: 1024px) and (min-height: 821px) and (max-height: 920px) {
@@ -153,6 +159,12 @@ body {
     transform: scale(0.93);
     transform-origin: top center;
     margin-bottom: -44px;
+  }
+
+  .sanctuary-lockscreen-fit {
+    transform: scale(0.93);
+    transform-origin: top center;
+    margin-bottom: -40px;
   }
 }
 

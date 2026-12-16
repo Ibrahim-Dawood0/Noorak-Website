@@ -3,13 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  ArrowLeftRight,
   Calendar,
   Check,
-  ChevronDown,
   ChevronLeft,
-  ChevronRight,
-  ChevronUp,
   Clock,
   Compass,
   Heart,
@@ -24,15 +20,7 @@ import {
 } from "lucide-react";
 import { HomeMessages, Locale } from "@/lib/i18n";
 import { ManuscriptCorners, RubElHizbMark } from "./GeometricMotifs";
-
-type IslandMode = "deck" | "pill" | "orb";
-
-const TASBEEH_FORMULAS = [
-  "سبحان الله",
-  "الحمد لله",
-  "الله أكبر",
-  "لا إله إلا الله",
-] as const;
+import { SanctuaryIslandInteractive } from "./SanctuaryIslandInteractive";
 
 interface DesktopHeroMockupProps {
   brandName: string;
@@ -49,20 +37,12 @@ export function DesktopHeroMockup({
   mockup: m,
   desktop: d,
 }: DesktopHeroMockupProps) {
-  const [islandMode, setIslandMode] = useState<IslandMode>("pill");
-  const [streamIdx, setStreamIdx] = useState(0);
   const [salawatCount, setSalawatCount] = useState(0);
-  const [tasbeehCount, setTasbeehCount] = useState(0);
-  const [formulaIdx, setFormulaIdx] = useState(0);
-  const [prayedIshaUrgent, setPrayedIshaUrgent] = useState(false);
-  const [wirdDone, setWirdDone] = useState(false);
   const [loggedPrayers, setLoggedPrayers] = useState<Record<string, boolean>>(
     {}
   );
 
   const isAr = locale === "ar";
-  const currentStream = d.streamItems[streamIdx] ?? d.streamItems[0];
-  const isTasbeehSlide = streamIdx === 1;
 
   const prayerRows = [
     { key: "fajr", label: m.prayers.fajr, time: isAr ? "٠٥:٠٨ ص" : "05:08 AM", isSunrise: false },
@@ -79,13 +59,6 @@ export function DesktopHeroMockup({
     setLoggedPrayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleCycleStream = (dir: 1 | -1) => {
-    setStreamIdx((prev) => {
-      const len = d.streamItems.length;
-      return (prev + dir + len) % len;
-    });
-  };
-
   const weekdayChars = isAr
     ? ["ر", "ث", "ن", "ج", "س", "ج", "خ"]
     : ["W", "T", "M", "S", "S", "F", "T"];
@@ -94,261 +67,14 @@ export function DesktopHeroMockup({
     <div className="flex w-full flex-col items-center select-none">
       {/* Compact Slim Dynamic Island Bar Floating Above Desktop Window */}
       <div className="mb-2 flex w-full flex-col items-center">
-        {islandMode === "orb" ? (
-          <div className="flex items-center gap-2 py-0.5">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIslandMode("pill");
-              }}
-              aria-label={d.islandName}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8B467]/70 bg-gradient-to-b from-[#133329] to-[#081A14] shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition-transform hover:scale-105"
-            >
-              <RubElHizbMark className="h-4 w-4 text-[#F5DFA4]" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIslandMode("deck");
-              }}
-              className="rounded-full border border-[#D8B467]/30 bg-[#08120E] px-2 py-0.5 text-[8.5px] font-bold text-[#E5C67E] hover:border-[#D8B467]/60"
-            >
-              {d.islandModeDeck}
-            </button>
-          </div>
-        ) : (
-          <div
-            className={`relative w-full overflow-hidden border border-[#D8B467]/50 bg-gradient-to-b from-[#0E261E] via-[#0B1E18] to-[#081511] shadow-[0_10px_24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(245,223,164,0.16)] transition-all duration-300 ${
-              islandMode === "pill"
-                ? "max-w-[260px] rounded-full px-2 py-0.5"
-                : "max-w-[330px] rounded-2xl p-2"
-            }`}
-          >
-            {/* Compact Header Strip */}
-            <div className="flex items-center justify-between gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIslandMode("orb");
-                }}
-                aria-label={d.islandModeOrb}
-                title={d.islandModeOrb}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[#E0B866] transition-transform hover:scale-105"
-              >
-                <RubElHizbMark className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-[9.5px] font-bold text-[#F7F3EA]">
-                  {m.prayers.fajr} • {isAr ? "05:09 ص" : "05:09 AM"}
-                </span>
-                <span className="font-latin rounded-full border border-[#D8B467]/45 bg-[#05100C] px-2 py-[1px] text-[9px] font-extrabold text-[#F5DFA4] tabular-nums">
-                  {islandMode === "pill" ? "10:31:20" : "10:32:07"}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIslandMode((prev) => (prev === "deck" ? "pill" : "deck"));
-                  }}
-                  aria-label="Toggle Island"
-                  title={islandMode === "deck" ? d.islandModePill : d.islandModeDeck}
-                  className="flex h-5 w-5 items-center justify-center rounded-full border border-[#D8B467]/35 bg-[#0A1A14] text-[#D8B467] hover:border-[#D8B467]/70"
-                >
-                  {islandMode === "deck" ? (
-                    <ChevronUp className="h-2.5 w-2.5" />
-                  ) : (
-                    <ChevronDown className="h-2.5 w-2.5" />
-                  )}
-                </button>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#D8B467]/35 bg-[#0A1A14] text-[#E0B866]">
-                  <Sun className="h-2.5 w-2.5" />
-                </span>
-              </div>
-            </div>
-
-            <div className="relative mt-1 h-[1px] w-full bg-[#D8B467]/20">
-              <span className="absolute inset-y-0 start-0 w-3 rounded-full bg-[#F5DFA4]" />
-            </div>
-
-            {islandMode === "deck" && (
-              <div className="mt-1.5 space-y-1.5">
-                {streamIdx === 0 && (
-                  <div className="flex items-center justify-between gap-2 rounded-full border border-[#D8B467]/30 bg-[#071611] px-2 py-0.5">
-                    <span className="text-[8.5px] font-bold text-[#E5C67E]">
-                      {d.urgentCheckinText}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPrayedIshaUrgent((v) => !v);
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-[1px] text-[8px] font-bold transition-colors ${
-                        prayedIshaUrgent
-                          ? "border-[#10B981] bg-[#165947] text-[#FBF7EE]"
-                          : "border-[#2A8772] bg-[#144437] text-[#D7F5EB] hover:bg-[#195646]"
-                      }`}
-                    >
-                      <Check className="h-2 w-2" />
-                      <span>{m.checkinDoneBtn}</span>
-                    </button>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[9px] font-bold text-[#E0B866]">
-                    {currentStream.tag}
-                  </span>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCycleStream(-1);
-                      }}
-                      aria-label="Previous"
-                      className="flex h-4 w-4 items-center justify-center rounded-full border border-[#D8B467]/35 bg-[#081511] text-[#D8B467] hover:border-[#D8B467]"
-                    >
-                      {isAr ? (
-                        <ChevronRight className="h-2.5 w-2.5" />
-                      ) : (
-                        <ChevronLeft className="h-2.5 w-2.5" />
-                      )}
-                    </button>
-
-                    <div className="flex items-center gap-1">
-                      {d.streamItems.map((_, idx) => (
-                        <span
-                          key={idx}
-                          className={`h-1 rounded-full transition-all ${
-                            idx === streamIdx
-                              ? "w-3 bg-[#E0B866]"
-                              : "w-1 bg-[#D8B467]/35"
-                          }`}
-                        />
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCycleStream(1);
-                      }}
-                      aria-label="Next"
-                      className="flex h-4 w-4 items-center justify-center rounded-full border border-[#D8B467]/35 bg-[#081511] text-[#D8B467] hover:border-[#D8B467]"
-                    >
-                      {isAr ? (
-                        <ChevronLeft className="h-2.5 w-2.5" />
-                      ) : (
-                        <ChevronRight className="h-2.5 w-2.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="relative rounded-xl border border-[#D8B467]/30 bg-[#06130F]/90 px-2.5 py-1.5">
-                  <ManuscriptCorners color="rgba(216, 180, 103, 0.35)" />
-
-                  {isTasbeehSlide ? (
-                    <div className="text-start">
-                      <p className="font-sacred text-xs font-bold text-[#FBF7EE]">
-                        {TASBEEH_FORMULAS[formulaIdx]}
-                      </p>
-                      <div className="mt-1 flex items-center justify-between text-[8.5px] font-bold text-[#E5C67E]">
-                        <span className="font-latin tabular-nums">
-                          {tasbeehCount} / 33
-                        </span>
-                      </div>
-                      <div className="mt-1 h-[1.5px] w-full overflow-hidden rounded-full bg-[#D8B467]/15">
-                        <div
-                          className="h-full rounded-full bg-[#E0B866] transition-all"
-                          style={{
-                            width: `${Math.min(100, Math.max(8, ((tasbeehCount % 33) / 33) * 100))}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <p
-                      dir="rtl"
-                      className="font-sacred text-center text-[10px] leading-[1.75] text-[#FBF7EE]"
-                    >
-                      {currentStream.text}
-                    </p>
-                  )}
-                </div>
-
-                {isTasbeehSlide ? (
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setTasbeehCount((c) => c + 1);
-                      }}
-                      className="flex items-center justify-center gap-1 rounded-full border border-[#2A8772] bg-[#164A3D] py-0.5 text-[8.5px] font-bold text-[#FBF7EE] hover:brightness-110"
-                    >
-                      <span>{d.tasbeehPlusAction}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setFormulaIdx((i) => (i + 1) % TASBEEH_FORMULAS.length);
-                      }}
-                      className="flex items-center justify-center gap-1 rounded-full border border-[#D8B467]/30 bg-[#081511] py-0.5 text-[8.5px] font-bold text-[#E8ECEA] hover:border-[#D8B467]/60"
-                    >
-                      <ArrowLeftRight className="h-2.5 w-2.5 text-[#D8B467]" />
-                      <span>{d.switchFormulaLabel}</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setWirdDone((v) => !v);
-                      }}
-                      className={`flex flex-1 items-center justify-center gap-1 rounded-full border py-0.5 text-[8.5px] font-bold transition-colors ${
-                        wirdDone
-                          ? "border-[#10B981] bg-[#195E4B] text-white"
-                          : "border-[#2A8772] bg-[#164A3D] text-[#FBF7EE] hover:brightness-110"
-                      }`}
-                    >
-                      <span>
-                        {streamIdx === 0
-                          ? d.completeWirdLabel
-                          : currentStream.action}
-                      </span>
-                    </button>
-
-                    <span className="flex flex-1 items-center justify-center rounded-full border border-[#D8B467]/30 bg-[#081511] py-0.5 text-[8.5px] font-bold text-[#E8ECEA]">
-                      {d.openAppLabel}
-                    </span>
-
-                    <div className="flex items-center gap-1 rounded-full border border-[#D8B467]/25 bg-[#07130F] px-1.5 py-0.5 font-latin text-[8px] font-bold text-[#E5C67E]">
-                      <span>‹</span>
-                      <span className="tabular-nums">
-                        {streamIdx + 1} / {d.streamItems.length}
-                      </span>
-                      <span>›</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        <SanctuaryIslandInteractive
+          locale={locale}
+          prayers={m.prayers}
+          checkinDoneBtn={m.checkinDoneBtn}
+          desktop={d}
+          defaultMode="pill"
+          variant="compact"
+        />
       </div>
 
       {/* Main Pixel-Faithful Desktop Window (SanctuaryTopNavBar v2 + Hero Cockpit + Prayers + Quick Links + Cards) */}

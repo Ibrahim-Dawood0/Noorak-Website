@@ -389,12 +389,72 @@
     ]
   },
   "spotlight": {
-    "eyebrow": "Interactive Browser Preview",
-    "title": "Experience Lockscreen Adhan, Azkar & Smart Check-In live",
-    "subtitle": "Switch prayer skies, play real Muezzin previews, tap the Azkar ring, or test 'Prayed ✓' and Salawat (+1) notifications right here.",
-    "modeAdhan": "Adhan Mode",
-    "modeAzkar": "Azkar Companion",
-    "modeCheckin": "Check-In & Salawat",
+    "eyebrow": "Ambient Surfaces • Mobile Lockscreen & Desktop",
+    "title": "Noorak stays present without opening the app — on Phone & Desktop",
+    "subtitle": "Scroll or tap through all 4 live surfaces: authentic Lockscreen Adhan audio, synchronized Morning/Evening Azkar, Smart Check-In (+1) alerts, and the Windows Dynamic Island.",
+    "modeAdhan": "Lockscreen Adhan",
+    "modeAzkar": "Lockscreen Azkar",
+    "modeCheckin": "Check-In & +1",
+    "modeIsland": "Desktop Island",
+    "lockDateLabel": "Friday • 7 Rajab 1448 AH",
+    "lockStatusLabel": "Locked • Native Adhan Overlay Active",
+    "islandStageTitle": "Noorak for Desktop — Sanctuary Deck v3",
+    "islandStageSub": "Non-activating Win32/Direct2D floating surface (WS_EX_NOACTIVATE) cycling across 3 modes with zero idle CPU drain.",
+    "islandShortcuts": [
+      "Ctrl+Alt+N Collapse/Expand",
+      "Ctrl+Alt+S Quick Tasbeeh",
+      "Auto-freeze on Lock & Fullscreen"
+    ],
+    "chapters": [
+      {
+        "id": "adhan",
+        "numeral": "01",
+        "platformBadge": "Android · iOS • Lockscreen Overlay",
+        "title": "Native Adhan rising cleanly above the locked screen",
+        "subtitle": "Scheduled via AlarmClock and protected USAGE_ALARM audio focus so aggressive OEM battery managers stay out of the way. Preview real Muezzin voices and prayer-time skies.",
+        "bullets": [
+          "Adaptive prayer horizon gradients for Fajr, Dhuhr, Maghrib, and Isha.",
+          "Authentic Post-Adhan Duaa from Sahih Al-Bukhari with one-tap copy.",
+          "Instant silence or stop button without even unlocking your phone."
+        ]
+      },
+      {
+        "id": "azkar",
+        "numeral": "02",
+        "platformBadge": "Two-Way Sync • Drift SQLite",
+        "title": "Tactile Lockscreen Azkar synced in real time with the app",
+        "subtitle": "Count your Morning and Evening remembrances straight from the lockscreen or Island; every tap commits straight to Drift SQLite in a calm night-friendly canvas.",
+        "bullets": [
+          "Strict separation across Morning, Evening, Post-Prayer, Sleep, and Waking Azkar.",
+          "Scholarly virtue and Hadith source alongside a tactile circular progress ring.",
+          "Sacred Arabic texts stay intact in authentic script even in English mode."
+        ]
+      },
+      {
+        "id": "checkin",
+        "numeral": "03",
+        "platformBadge": "Interactive Alerts • Smart Suppression",
+        "title": "Post-Prayer Check-In ('Prayed ✓') & Salawat (+1) alerts",
+        "subtitle": "Gentle follow-up after Adhan (5–120 min) to log prayers in one tap, paired with periodic Salawat reminders (+1) that honor your configured Quiet Hours.",
+        "bullets": [
+          "Smart Suppression automatically silences the alert if you already logged the prayer.",
+          "Optional single gentle snooze before the next prayer window arrives.",
+          "Respectful Quiet Hours pause periodic Salawat notifications while you sleep."
+        ]
+      },
+      {
+        "id": "island",
+        "numeral": "04",
+        "platformBadge": "Windows 10/11 Beta • Win32/Direct2D",
+        "title": "Windows Desktop Dynamic Island — Sanctuary Deck v3",
+        "subtitle": "A calm floating companion pinned to the top edge of your screen without stealing window focus: test Always Open Deck, Slim Countdown Pill, and Mini Rub el-Hizb Orb (۞) live.",
+        "bullets": [
+          "Local 1Hz C++ countdown ticker eliminates per-second Flutter bridge overhead.",
+          "Contextual stream orders timed Azkar, Daily Wird, and Quick Tasbeeh cleanly.",
+          "Pauses timers automatically during Windows lock, sleep, or fullscreen apps."
+        ]
+      }
+    ],
     "checkinPill": "Post-Prayer Check-In • 30m after Adhan",
     "checkinNotifTitle": "Did you pray Asr?",
     "checkinNotifBody": "Tap to log it straight into Worship Stats without opening the app — auto-suppressed if already logged.",
@@ -434,7 +494,7 @@
     "copy": "Copy",
     "copied": "Copied",
     "hadithRef": "Sahih Al-Bukhari • Hadith 614",
-    "azkarPill": "Morning Azkar ☀️",
+    "azkarPill": "Morning Azkar",
     "tapCounter": "Tap Dhikr",
     "azkarDone": "Completed Alhamdulillah ✓",
     "resetAzkar": "Reset Preview"
