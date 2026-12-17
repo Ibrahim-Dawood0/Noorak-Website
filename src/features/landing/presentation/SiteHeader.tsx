@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Download, Globe, Menu, X } from "lucide-react";
+import { Download, Languages, Menu, X } from "lucide-react";
 import {
   buildLocalizedPath,
   CommonMessages,
@@ -224,25 +224,37 @@ export function SiteHeader({ locale, messages, activePage }: SiteHeaderProps) {
           })}
         </nav>
 
-        {/* Actions: Locale Switcher, Primary Download CTA & Mobile Drawer Toggle */}
+        {/* Actions: Frameless Language Icon + Standalone Illuminated Download Plinth */}
         <div className="flex items-center gap-2">
           <Link
             href={switchHref}
             hrefLang={nextLocale}
             onClick={persistLocaleCookie}
             aria-label={messages.nav.switchLocaleAria}
-            className="flex h-11 items-center gap-1.5 rounded-xl border border-[#D8B467]/25 bg-[#0A1612] px-3 text-xs font-semibold text-[#F2EFE9] transition-colors hover:border-[#D8B467]/55 hover:bg-[#10221C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467]"
+            title={messages.nav.switchLocaleAria}
+            className="group inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#EAE4D7] transition-[color,transform] duration-200 hover:text-[#F5DFA4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060E0B] active:scale-95 motion-reduce:transition-none"
           >
-            <Globe className="h-3.5 w-3.5 text-[#D8B467]" />
-            <span>{messages.nav.switchLocaleLabel}</span>
+            <Languages className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none" />
           </Link>
 
           <Link
             href={downloadHref}
-            className="hidden h-11 items-center gap-2 rounded-xl border border-[#D8B467]/50 bg-gradient-to-b from-[#216E5C] to-[#13473B] px-4 text-xs font-bold text-[#FBF7ED] shadow-[inset_0_1px_0_rgba(245,223,164,0.22)] transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] active:scale-[0.98] sm:inline-flex"
+            className="group relative hidden min-h-11 items-center gap-2.5 rounded-xl border border-[#D8B467]/65 bg-gradient-to-b from-[#237763] via-[#1A5A4B] to-[#113D32] px-4 text-xs font-bold text-[#FBF7ED] shadow-[0_4px_16px_rgba(27,94,79,0.38),inset_0_1px_0_rgba(245,223,164,0.3)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-[#F5DFA4]/90 hover:shadow-[0_6px_22px_rgba(27,94,79,0.52),0_0_0_1px_rgba(216,180,103,0.22),inset_0_1px_0_rgba(245,223,164,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060E0B] active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none sm:inline-flex"
           >
-            <Download className="h-3.5 w-3.5 text-[#F2D184]" />
-            <span>{messages.nav.download}</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[11px]"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[#F5DFA4]/14 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none" />
+              <span className="absolute top-1 start-1 h-1.5 w-1.5 rounded-ss-[2px] border-t border-s border-[#F5DFA4]/60" />
+              <span className="absolute end-1 bottom-1 h-1.5 w-1.5 rounded-ee-[2px] border-e border-b border-[#F5DFA4]/60" />
+            </span>
+            <Download className="relative h-4 w-4 text-[#F5DFA4] transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
+            <span className="relative tracking-wide">{messages.nav.download}</span>
+            <span
+              aria-hidden="true"
+              className="relative h-1.5 w-1.5 rotate-45 border border-[#F5DFA4]/75 bg-[#D8B467]/35 transition-colors duration-200 group-hover:bg-[#F5DFA4] motion-reduce:transition-none"
+            />
           </Link>
 
           <button
@@ -252,7 +264,7 @@ export function SiteHeader({ locale, messages, activePage }: SiteHeaderProps) {
             aria-label={
               menuOpen ? messages.nav.closeMenuLabel : messages.nav.menuLabel
             }
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D8B467]/25 bg-[#0A1612] text-[#E5C67E] transition-colors hover:border-[#D8B467]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D8B467]/28 bg-[#0A1612] text-[#E5C67E] shadow-[inset_0_1px_0_rgba(245,223,164,0.08)] transition-[border-color,background-color] duration-200 hover:border-[#D8B467]/60 hover:bg-[#10221C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060E0B] motion-reduce:transition-none lg:hidden"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -299,10 +311,17 @@ export function SiteHeader({ locale, messages, activePage }: SiteHeaderProps) {
               <Link
                 href={downloadHref}
                 onClick={() => setMenuOpen(false)}
-                className="mt-2 flex h-11 items-center justify-center gap-2 rounded-xl border border-[#D8B467]/50 bg-gradient-to-b from-[#216E5C] to-[#13473B] text-sm font-bold text-[#FBF7ED] shadow-[inset_0_1px_0_rgba(245,223,164,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] sm:hidden"
+                className="group relative mt-2 flex min-h-11 items-center justify-center gap-2.5 rounded-xl border border-[#D8B467]/65 bg-gradient-to-b from-[#237763] via-[#1A5A4B] to-[#113D32] text-sm font-bold text-[#FBF7ED] shadow-[0_4px_16px_rgba(27,94,79,0.35),inset_0_1px_0_rgba(245,223,164,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07120E] active:scale-[0.98] sm:hidden"
               >
-                <Download className="h-4 w-4 text-[#F2D184]" />
-                <span>{messages.nav.download}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-[11px]"
+                >
+                  <span className="absolute top-1 start-1 h-1.5 w-1.5 rounded-ss-[2px] border-t border-s border-[#F5DFA4]/60" />
+                  <span className="absolute end-1 bottom-1 h-1.5 w-1.5 rounded-ee-[2px] border-e border-b border-[#F5DFA4]/60" />
+                </span>
+                <Download className="relative h-4 w-4 text-[#F5DFA4]" />
+                <span className="relative">{messages.nav.download}</span>
               </Link>
             </nav>
           </div>

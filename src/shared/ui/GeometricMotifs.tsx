@@ -1,4 +1,4 @@
-﻿export function OctagramPatternOverlay() {
+export function OctagramPatternOverlay() {
   return (
     <svg
       aria-hidden="true"
