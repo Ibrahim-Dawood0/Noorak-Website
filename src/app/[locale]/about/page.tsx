@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AboutPageView } from "@/components/AboutPageView";
-import { JsonLd } from "@/components/JsonLd";
+import { AboutPageView } from "@/features/landing/presentation/pages/AboutPageView";
+import { JsonLd } from "@/shared/ui/JsonLd";
 import {
   getAboutMessages,
   getCommonMessages,

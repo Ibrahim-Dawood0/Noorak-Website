@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { STARTER_BLOG_POSTS } from "@/data/blog-seeds";
-import { revalidateBlogPaths } from "@/lib/admin-blog-validation";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function POST() {
   const auth = await getAuthenticatedAdmin();
@@ -63,5 +63,6 @@ export async function POST() {
   return NextResponse.json({
     ok: true,
     items: refreshed.data ?? data ?? [],
+    seededCount: data?.length ?? 0,
   });
 }

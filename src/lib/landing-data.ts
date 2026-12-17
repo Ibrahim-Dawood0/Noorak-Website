@@ -1,12 +1,17 @@
 import { siteConfig } from "@/config/site";
-import { getGitHubReleasesAggregate } from "./github-release";
+import { computePublicDownloadTotal } from "@/features/downloads/domain/download-rules";
 import {
+  isNoticeCurrentlyActive,
+  mapSettingsRowsToDynamicSiteSettings,
+} from "@/features/site-settings/domain/settings-rules";
+import { getGitHubReleasesAggregate } from "./github-release";
+import type {
   AppReleaseItem,
   DynamicSiteSettings,
   ReleaseHighlight,
   SiteNoticeItem,
-} from "./supabase/config";
-import { createSupabasePublicClient } from "./supabase/server";
+} from "@/shared/domain/entities";
+import { createSupabasePublicClient } from "@/shared/infra/supabase/server";
 
 export interface LandingDynamicData {
   downloadCount: number;
@@ -92,15 +97,10 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
             ? baselineRes.data.value
             : null;
 
-        const now = Date.now();
         let activeNotice: SiteNoticeItem | null = null;
         if (noticeRes.data) {
           const candidate = noticeRes.data as SiteNoticeItem;
-          const startsOk =
-            !candidate.starts_at || new Date(candidate.starts_at).getTime() <= now;
-          const endsOk =
-            !candidate.ends_at || new Date(candidate.ends_at).getTime() >= now;
-          if (startsOk && endsOk) {
+          if (isNoticeCurrentlyActive(candidate)) {
             activeNotice = candidate;
           }
         }
@@ -146,25 +146,18 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
   const siteDownloadCount = supabaseData.siteDownloadCount;
   const baseline = supabaseData.downloadsBaseline;
 
-  // When baseline is initialized, every new click through /api/download immediately
-  // increases the total without waiting for GitHub cache and without double-counting.
-  const downloadCount =
-    baseline !== null
-      ? Math.max(githubDownloadCount, baseline + siteDownloadCount)
-      : Math.max(githubDownloadCount, siteDownloadCount);
+  const downloadCount = computePublicDownloadTotal({
+    baseline,
+    siteDownloadCount,
+    githubDownloadCount,
+  });
 
-  const settingsMap = supabaseData.settingsMap;
-  const siteSettings: DynamicSiteSettings = {
+  const siteSettings = mapSettingsRowsToDynamicSiteSettings({
+    settingsMap: supabaseData.settingsMap,
     downloadsBaseline: baseline,
-    googlePlayUrl: settingsMap.google_play_url || siteConfig.googlePlayUrl,
-    appStoreUrl: settingsMap.app_store_url || siteConfig.appStoreUrl,
-    microsoftStoreUrl: settingsMap.microsoft_store_url || null,
-    wingetCommand: settingsMap.winget_command || null,
-    windowsSmartscreenHint:
-      settingsMap.windows_smartscreen_hint === undefined
-        ? true
-        : settingsMap.windows_smartscreen_hint !== "false",
-  };
+    defaultGooglePlayUrl: siteConfig.googlePlayUrl,
+    defaultAppStoreUrl: siteConfig.appStoreUrl,
+  });
 
   return {
     downloadCount,

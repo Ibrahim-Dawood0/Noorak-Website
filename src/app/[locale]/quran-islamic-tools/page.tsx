@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import {
   generateTopicHubMetadata,
   renderTopicHubPage,
-} from "@/lib/topic-hub-page";
+} from "@/features/landing/presentation/pages/topic-hub-page";
 
 export const revalidate = 60;
 

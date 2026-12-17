@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlogPostView } from "@/components/BlogPostView";
-import { JsonLd } from "@/components/JsonLd";
+import { BlogPostView } from "@/features/blog/presentation/BlogPostView";
+import { JsonLd } from "@/shared/ui/JsonLd";
 import { STARTER_BLOG_POSTS } from "@/data/blog-seeds";
 import {
   getPublishedBlogPostBySlug,
   getPublishedBlogPosts,
-} from "@/lib/blog";
-import { pickLocalizedPost } from "@/lib/blog-shared";
+} from "@/features/blog/infrastructure/supabase-blog.repo";
+import { pickLocalizedPost } from "@/features/blog/domain/blog-rules";
 import {
   getBlogMessages,
   getCommonMessages,

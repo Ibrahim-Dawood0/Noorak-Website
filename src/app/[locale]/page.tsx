@@ -1,24 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppTourSection } from "@/components/AppTourSection";
-import { DownloadSection } from "@/components/DownloadSection";
-import { FaqSection } from "@/components/FaqSection";
-import { FeaturesBento } from "@/components/FeaturesBento";
-import { FeedbackSection } from "@/components/FeedbackSection";
-import { FooterSection } from "@/components/FooterSection";
-import { GoldHairlineDivider } from "@/components/GeometricMotifs";
-import { HeroSection } from "@/components/HeroSection";
-import { InteractiveLockscreenShowcase } from "@/components/InteractiveLockscreenShowcase";
-import { JsonLd } from "@/components/JsonLd";
-import { LandingStateProvider } from "@/components/LandingStateProvider";
-import { ScrollProgressThread } from "@/components/MotionSanctuary";
-import { NativeReliabilitySection } from "@/components/NativeReliabilitySection";
-import { ReleasesTimelineSection } from "@/components/ReleasesTimelineSection";
-import { SectionScrollRail } from "@/components/SectionScrollRail";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteNoticeBanner } from "@/components/SiteNoticeBanner";
-import { StickyMobileCta } from "@/components/StickyMobileCta";
-import { TrustStrip } from "@/components/TrustStrip";
 import { getLatestReleaseInfo } from "@/lib/github-release";
 import {
   getCommonMessages,
@@ -27,6 +8,25 @@ import {
 } from "@/lib/i18n";
 import { getLandingDynamicData } from "@/lib/landing-data";
 import { buildHomeJsonLd, buildLocaleMetadata } from "@/lib/seo";
+import { AppTourSection } from "@/features/landing/presentation/AppTourSection";
+import { DownloadSection } from "@/features/landing/presentation/DownloadSection";
+import { FaqSection } from "@/features/landing/presentation/FaqSection";
+import { FeaturesBento } from "@/features/landing/presentation/FeaturesBento";
+import { FeedbackSection } from "@/features/landing/presentation/FeedbackSection";
+import { FooterSection } from "@/features/landing/presentation/FooterSection";
+import { HeroSection } from "@/features/landing/presentation/HeroSection";
+import { LandingStateProvider } from "@/features/landing/presentation/LandingStateProvider";
+import { NativeReliabilitySection } from "@/features/landing/presentation/NativeReliabilitySection";
+import { ReleasesTimelineSection } from "@/features/landing/presentation/ReleasesTimelineSection";
+import { SectionScrollRail } from "@/features/landing/presentation/SectionScrollRail";
+import { SiteHeader } from "@/features/landing/presentation/SiteHeader";
+import { SiteNoticeBanner } from "@/features/landing/presentation/SiteNoticeBanner";
+import { StickyMobileCta } from "@/features/landing/presentation/StickyMobileCta";
+import { TrustStrip } from "@/features/landing/presentation/TrustStrip";
+import { InteractiveLockscreenShowcase } from "@/features/landing/presentation/lockscreen-showcase/InteractiveLockscreenShowcase";
+import { GoldHairlineDivider } from "@/shared/ui/GeometricMotifs";
+import { JsonLd } from "@/shared/ui/JsonLd";
+import { ScrollProgressThread } from "@/shared/ui/MotionSanctuary";
 
 export const revalidate = 60;
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RubElHizbMark, SANCTUARY_PRIMARY_CTA } from "@/components/GeometricMotifs";
+import { RubElHizbMark, SANCTUARY_PRIMARY_CTA } from "@/shared/ui/GeometricMotifs";
 import { buildLocalizedPath, Locale } from "@/lib/i18n";
 
 export default function LocaleNotFound() {

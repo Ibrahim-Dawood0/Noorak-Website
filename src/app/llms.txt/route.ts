@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
-import { getPublishedBlogPosts } from "@/lib/blog";
+import { getPublishedBlogPosts } from "@/features/blog/infrastructure/supabase-blog.repo";
 
 export const revalidate = 60;
 

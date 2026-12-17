@@ -1,0 +1,306 @@
+﻿"use client";
+
+import { useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Edit3,
+  ExternalLink,
+  Globe,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { BlogPostItem } from "@/shared/domain/entities";
+import {
+  ADMIN_FOCUS_RING,
+  ADMIN_SECONDARY_BTN,
+  AdminEmptyState,
+  AdminPanel,
+} from "./AdminUi";
+
+interface EndpointProbe {
+  path: string;
+  label: string;
+  status: number | null;
+  ok: boolean | null;
+  info?: string;
+}
+
+const DEFAULT_PROBES: EndpointProbe[] = [
+  { path: "/sitemap.xml", label: "خريطة الموقع XML", status: null, ok: null },
+  { path: "/robots.txt", label: "توجيهات الزحف (robots)", status: null, ok: null },
+  { path: "/llms.txt", label: "ملف الذكاء الاصطناعي (llms.txt)", status: null, ok: null },
+  { path: "/blog", label: "صفحة المقالات والأدلة", status: null, ok: null },
+  {
+    path: "/.well-known/assetlinks.json",
+    label: "تحقق روابط أندرويد (AssetLinks)",
+    status: null,
+    ok: null,
+  },
+];
+
+export function SeoHealthTab({
+  posts,
+  onEditPost,
+}: {
+  posts: BlogPostItem[];
+  onEditPost: (post: BlogPostItem) => void;
+}) {
+  const [probes, setProbes] = useState<EndpointProbe[]>(DEFAULT_PROBES);
+  const [probing, setProbing] = useState(false);
+
+  const postAudits = useMemo(() => {
+    return posts.map((post) => {
+      const issues: string[] = [];
+      const effectiveSeoTitle = (post.seo_title_ar || post.title_ar).trim();
+      const effectiveSeoDesc = (
+        post.seo_description_ar || post.excerpt_ar
+      ).trim();
+
+      if (effectiveSeoTitle.length > 62) {
+        issues.push(
+          `عنوان SEO طويل (${effectiveSeoTitle.length} / 60 حرفاً)`
+        );
+      }
+      if (effectiveSeoDesc.length > 165) {
+        issues.push(
+          `وصف SEO طويل (${effectiveSeoDesc.length} / 160 حرفاً)`
+        );
+      }
+      if (!post.tldr_ar?.trim()) {
+        issues.push("ينقصه ملخص الإجابة السريعة (TL;DR)");
+      }
+      if (post.faq_ar.length === 0) {
+        issues.push("لا يحتوي على أسئلة شائعة (FAQPage)");
+      }
+      if (!post.title_en?.trim() || !post.content_md_en?.trim()) {
+        issues.push("ينقصه النص الإنجليزي الكامل");
+      }
+      if (post.status !== "published") {
+        issues.push("ما زال مسودة (غير ظاهر لمحركات البحث)");
+      }
+
+      return { post, issues };
+    });
+  }, [posts]);
+
+  const cleanCount = postAudits.filter((a) => a.issues.length === 0).length;
+
+  const runLiveProbes = async () => {
+    if (probing) return;
+    setProbing(true);
+    try {
+      const results = await Promise.all(
+        DEFAULT_PROBES.map(async (item) => {
+          try {
+            const res = await fetch(item.path, { cache: "no-store" });
+            const text = await res.text();
+            let info = `${text.length.toLocaleString("en-US")} bytes`;
+            if (item.path === "/sitemap.xml") {
+              const count = (text.match(/<url>/g) || []).length;
+              info = `${count} رابط في Sitemap`;
+            } else if (item.path === "/llms.txt") {
+              const links = (text.match(/\]\(https?:\/\//g) || []).length;
+              info = `${links} رابط Markdown`;
+            }
+            return { ...item, status: res.status, ok: res.ok, info };
+          } catch {
+            return { ...item, status: 0, ok: false, info: "تعذر الاتصال" };
+          }
+        })
+      );
+      setProbes(results);
+    } finally {
+      setProbing(false);
+    }
+  };
+
+  const encodedProdUrl = encodeURIComponent(siteConfig.siteUrl);
+
+  return (
+    <div className="space-y-6">
+      {/* Technical Endpoints Live Check */}
+      <AdminPanel corners tone="surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8B467]/15 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Globe className="h-4 w-4 text-[#D8B467]" />
+            <div>
+              <h2 className="font-sacred text-xl font-bold text-[#F4EFE4]">
+                فحص مسارات الـ SEO والفهرسة الحية
+              </h2>
+              <p className="text-xs text-[#92A49B]">
+                تأكد أن خرائط الموقع وملفات الذكاء الاصطناعي تستجيب برمز{" "}
+                <code className="font-latin text-[#E5C67E]">200 OK</code>
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void runLiveProbes()}
+            disabled={probing}
+            className={`${ADMIN_SECONDARY_BTN} border-[#D8B467]/40 bg-[#1B5E4F]/40 text-[#F5DFA4] hover:bg-[#1B5E4F]/60`}
+          >
+            {probing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="h-3.5 w-3.5" />
+            )}
+            <span>فحص المسارات الآن</span>
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {probes.map((probe) => (
+            <div
+              key={probe.path}
+              className="flex flex-col justify-between gap-2 rounded-xl border border-[#D8B467]/18 bg-[#07100D] p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#F4EFE4]">
+                  {probe.label}
+                </span>
+                {probe.ok === true && (
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-[#2A8772]/25 px-2 py-0.5 font-latin text-[10px] font-bold text-[#8CD9C3]">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {probe.status}
+                  </span>
+                )}
+                {probe.ok === false && (
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-[#EF4444]/15 px-2 py-0.5 font-latin text-[10px] font-bold text-[#FCA5A5]">
+                    <AlertTriangle className="h-3 w-3" />
+                    {probe.status}
+                  </span>
+                )}
+                {probe.ok === null && (
+                  <span className="rounded-sm bg-white/5 px-2 py-0.5 text-[10px] text-[#92A49B]">
+                    اضغط فحص
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between text-[11px]">
+                <a
+                  href={probe.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`font-latin inline-flex items-center gap-1 rounded-sm text-[#D8B467] hover:underline ${ADMIN_FOCUS_RING}`}
+                >
+                  <span>{probe.path}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                {probe.info && (
+                  <span className="font-latin text-[#9FB0A8]">{probe.info}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* External Webmaster Links */}
+        <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#D8B467]/15 pt-4">
+          {[
+            {
+              label: "Google Search Console",
+              href: "https://search.google.com/search-console",
+            },
+            {
+              label: "Bing Webmaster Tools",
+              href: "https://www.bing.com/webmasters",
+            },
+            {
+              label: "PageSpeed Insights (اختبار السرعة)",
+              href: `https://pagespeed.web.dev/analysis?url=${encodedProdUrl}`,
+            },
+          ].map((tool) => (
+            <a
+              key={tool.href}
+              href={tool.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={ADMIN_SECONDARY_BTN}
+            >
+              <span>{tool.label}</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          ))}
+        </div>
+      </AdminPanel>
+
+      {/* Blog Posts SEO Completeness Audit */}
+      <AdminPanel>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-sacred text-xl font-bold text-[#F4EFE4]">
+              تدقيق جودة المقالات (<span className="font-latin tabular-nums">{cleanCount} / {postAudits.length}</span> مكتملة الـ SEO)
+            </h3>
+            <p className="text-xs text-[#92A49B]">
+              يفحص أطوال العناوين والأوصاف، وتوفر ملخص الذكاء الاصطناعي والأسئلة والترجمة الإنجليزية.
+            </p>
+          </div>
+        </div>
+
+        {postAudits.length === 0 ? (
+          <AdminEmptyState
+            title="لا توجد مقالات محفوظة بعد"
+            description="انتقل لتبويب «المقالات والمدونة» لاستيراد المقالات الـ 4 التأسيسية أو كتابة مقال جديد."
+          />
+        ) : (
+          <div className="space-y-3">
+            {postAudits.map(({ post, issues }) => (
+              <div
+                key={post.id}
+                className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-[#D8B467]/18 bg-[#07100D] p-4"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {issues.length === 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-sm bg-[#2A8772]/25 px-2 py-0.5 text-[11px] font-bold text-[#8CD9C3]">
+                        <CheckCircle2 className="h-3 w-3" />
+                        <span>مكتمل الـ SEO</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-sm bg-[#F59E0B]/15 px-2 py-0.5 text-[11px] font-bold text-[#FCD34D]">
+                        <AlertTriangle className="h-3 w-3" />
+                        <span>{issues.length} ملاحظات</span>
+                      </span>
+                    )}
+                    <span className="font-latin text-[11px] text-[#92A49B]">
+                      /blog/{post.slug}
+                    </span>
+                  </div>
+                  <h4 className="mt-1.5 text-sm font-bold text-[#F4EFE4]">
+                    {post.title_ar}
+                  </h4>
+
+                  {issues.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {issues.map((issue) => (
+                        <li
+                          key={issue}
+                          className="rounded-sm border border-[#F59E0B]/25 bg-[#F59E0B]/10 px-2 py-0.5 text-[11px] text-[#FDE68A]"
+                        >
+                          {issue}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onEditPost(post)}
+                  className={`${ADMIN_SECONDARY_BTN} shrink-0`}
+                >
+                  <Edit3 className="h-3 w-3" />
+                  <span>فتح للتعديل</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </AdminPanel>
+    </div>
+  );
+}

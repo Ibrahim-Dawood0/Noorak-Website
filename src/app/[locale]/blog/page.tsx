@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlogIndexView } from "@/components/BlogIndexView";
-import { JsonLd } from "@/components/JsonLd";
-import { getPublishedBlogPosts } from "@/lib/blog";
-import { pickLocalizedPost } from "@/lib/blog-shared";
+import { BlogIndexView } from "@/features/blog/presentation/BlogIndexView";
+import { JsonLd } from "@/shared/ui/JsonLd";
+import { getPublishedBlogPosts } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { pickLocalizedPost } from "@/features/blog/domain/blog-rules";
 import {
   getBlogMessages,
   getCommonMessages,

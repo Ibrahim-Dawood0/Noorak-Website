@@ -1,17 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  parseOptionalPublishedAt,
-  revalidateBlogPaths,
-  sanitizeBlogCategory,
-  sanitizeBlogFaq,
-  sanitizeBlogKeywords,
-  sanitizeBlogSlug,
-  sanitizeBlogStatus,
-  sanitizeOptionalText,
-  sanitizeReadingMinutes,
-} from "@/lib/admin-blog-validation";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { validateCreateBlogPostInput } from "@/features/blog/domain/blog-rules";
+import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function POST(req: NextRequest) {
   const auth = await getAuthenticatedAdmin();
@@ -26,29 +17,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  const slug = sanitizeBlogSlug(body.slug);
-  const titleAr = sanitizeOptionalText(body.title_ar, 180) ?? "";
-  const excerptAr = sanitizeOptionalText(body.excerpt_ar, 360) ?? "";
-  const contentMdAr = sanitizeOptionalText(body.content_md_ar, 40000) ?? "";
-
-  if (!slug || slug.length < 3) {
+  const validated = validateCreateBlogPostInput(body);
+  if (!validated.ok) {
     return NextResponse.json(
-      { ok: false, error: "الرابط اللطيف (Slug) يجب أن يحتوي على 3 أحرف إنجليزية على الأقل." },
-      { status: 400 }
-    );
-  }
-  if (!titleAr || !excerptAr || !contentMdAr) {
-    return NextResponse.json(
-      { ok: false, error: "العنوان العربي، المقتطف، والمحتوى مطلوبة." },
+      { ok: false, error: validated.error },
       { status: 400 }
     );
   }
 
-  const status = sanitizeBlogStatus(body.status);
-  const category = sanitizeBlogCategory(body.category);
-  const isFeatured = Boolean(body.is_featured);
-
-  if (isFeatured) {
+  if (validated.payload.is_featured) {
     await auth.supabase
       .from("blog_posts")
       .update({ is_featured: false })
@@ -57,30 +34,7 @@ export async function POST(req: NextRequest) {
 
   const { data, error } = await auth.supabase
     .from("blog_posts")
-    .insert({
-      slug,
-      category,
-      status,
-      title_ar: titleAr,
-      title_en: sanitizeOptionalText(body.title_en, 180),
-      excerpt_ar: excerptAr,
-      excerpt_en: sanitizeOptionalText(body.excerpt_en, 360),
-      tldr_ar: sanitizeOptionalText(body.tldr_ar, 700),
-      tldr_en: sanitizeOptionalText(body.tldr_en, 700),
-      content_md_ar: contentMdAr,
-      content_md_en: sanitizeOptionalText(body.content_md_en, 40000),
-      seo_title_ar: sanitizeOptionalText(body.seo_title_ar, 90),
-      seo_title_en: sanitizeOptionalText(body.seo_title_en, 90),
-      seo_description_ar: sanitizeOptionalText(body.seo_description_ar, 220),
-      seo_description_en: sanitizeOptionalText(body.seo_description_en, 220),
-      seo_keywords_ar: sanitizeBlogKeywords(body.seo_keywords_ar),
-      seo_keywords_en: sanitizeBlogKeywords(body.seo_keywords_en),
-      faq_ar: sanitizeBlogFaq(body.faq_ar),
-      faq_en: sanitizeBlogFaq(body.faq_en),
-      reading_minutes: sanitizeReadingMinutes(body.reading_minutes),
-      is_featured: isFeatured,
-      published_at: parseOptionalPublishedAt(body.published_at, status),
-    })
+    .insert(validated.payload)
     .select("*")
     .single();
 

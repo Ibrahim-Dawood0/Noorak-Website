@@ -1,24 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { SiteNoticeVariant } from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
-
-const VALID_VARIANTS = new Set<SiteNoticeVariant>(["info", "release", "warning"]);
-
-function sanitizeCtaUrl(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim().slice(0, 300);
-  if (!trimmed) return null;
-  if (
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("https://")
-  ) {
-    return trimmed;
-  }
-  return null;
-}
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
+import {
+  normalizeNoticeVariant,
+  sanitizeNoticeCtaUrl,
+} from "@/features/site-settings/domain/settings-rules";
 
 function parseOptionalDate(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
@@ -47,9 +34,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const variant: SiteNoticeVariant = VALID_VARIANTS.has(body.variant as SiteNoticeVariant)
-    ? (body.variant as SiteNoticeVariant)
-    : "info";
+  const variant = normalizeNoticeVariant(body.variant);
 
   const isActive = Boolean(body.is_active);
   if (isActive) {
@@ -75,7 +60,7 @@ export async function POST(req: NextRequest) {
         typeof body.cta_label_en === "string"
           ? body.cta_label_en.trim().slice(0, 60) || null
           : null,
-      cta_url: sanitizeCtaUrl(body.cta_url),
+      cta_url: sanitizeNoticeCtaUrl(body.cta_url),
       variant,
       is_active: isActive,
       starts_at: parseOptionalDate(body.starts_at),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GuidePageView } from "@/components/GuidePageView";
-import { JsonLd } from "@/components/JsonLd";
+import { GuidePageView } from "@/features/landing/presentation/pages/GuidePageView";
+import { JsonLd } from "@/shared/ui/JsonLd";
 import {
   getCommonMessages,
   getGuideMessages,

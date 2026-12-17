@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { SiteNoticeVariant } from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { SiteNoticeVariant } from "@/shared/domain/entities";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 const VALID_VARIANTS = new Set<SiteNoticeVariant>(["info", "release", "warning"]);
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { JsonLd } from "@/components/JsonLd";
-import { PrivacyPageView } from "@/components/PrivacyPageView";
+import { PrivacyPageView } from "@/features/landing/presentation/pages/PrivacyPageView";
+import { JsonLd } from "@/shared/ui/JsonLd";
 import {
   getCommonMessages,
   getPrivacyMessages,

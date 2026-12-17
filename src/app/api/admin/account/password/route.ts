@@ -1,11 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import {
   getSupabasePublishableKey,
   getSupabaseUrl,
-} from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+} from "@/shared/infra/supabase/env";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function POST(req: NextRequest) {
   const auth = await getAuthenticatedAdmin();

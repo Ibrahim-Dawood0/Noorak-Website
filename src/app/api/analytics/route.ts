@@ -1,33 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import {
-  detectDeviceCategoryFromHeaders,
-  extractCoarseCountry,
-  isBotOrPrefetch,
-  normalizeReferrerHost,
-  normalizeTrackedPath,
-} from "@/lib/analytics";
-import { createSupabaseServiceClient } from "@/lib/supabase/server";
-
-interface AnalyticsPayload {
-  path?: string;
-  locale?: string;
-  referrer?: string;
-}
+  RecordPageViewInput,
+  recordPageViewUseCase,
+} from "@/features/analytics/application/record-page-view";
+import { supabasePageViewsRepository } from "@/features/analytics/infrastructure/supabase-page-views.repo";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store",
 };
 
 export async function POST(req: NextRequest) {
-  if (isBotOrPrefetch(req.headers)) {
-    return NextResponse.json(
-      { ok: true, skipped: true },
-      { headers: NO_STORE_HEADERS }
-    );
-  }
-
-  let body: AnalyticsPayload = {};
+  let body: RecordPageViewInput = {};
   try {
     const rawText = await req.text();
     if (rawText.length > 2048) {
@@ -37,7 +21,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (rawText.trim()) {
-      body = JSON.parse(rawText) as AnalyticsPayload;
+      body = JSON.parse(rawText) as RecordPageViewInput;
     }
   } catch {
     return NextResponse.json(
@@ -46,42 +30,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const normalizedPath = normalizeTrackedPath(body.path);
-  if (!normalizedPath) {
+  const result = await recordPageViewUseCase({
+    input: body,
+    headers: req.headers,
+    ownSiteUrl: siteConfig.siteUrl,
+    repo: supabasePageViewsRepository,
+  });
+
+  if (result.skipped) {
     return NextResponse.json(
       { ok: true, skipped: true },
       { headers: NO_STORE_HEADERS }
     );
   }
 
-  const locale = body.locale === "en" ? "en" : "ar";
-  const deviceType = detectDeviceCategoryFromHeaders(req.headers);
-  const referrerHost = normalizeReferrerHost(
-    body.referrer ?? req.headers.get("referer"),
-    req.headers.get("host"),
-    siteConfig.siteUrl
+  return NextResponse.json(
+    result.mode === "stateless" ? { ok: true, mode: "stateless" } : { ok: true },
+    { headers: NO_STORE_HEADERS }
   );
-  const country = extractCoarseCountry(req.headers);
-
-  const supabase = createSupabaseServiceClient();
-  if (!supabase) {
-    return NextResponse.json(
-      { ok: true, mode: "stateless" },
-      { headers: NO_STORE_HEADERS }
-    );
-  }
-
-  try {
-    await supabase.from("page_views").insert({
-      path: normalizedPath,
-      locale,
-      device_type: deviceType,
-      referrer_host: referrerHost,
-      country,
-    });
-  } catch {
-    // Non-blocking: analytics must never disrupt page experience
-  }
-
-  return NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
 }

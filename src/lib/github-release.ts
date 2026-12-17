@@ -3,7 +3,7 @@ import {
   APK_ARCH_ORDER,
   ApkVariant,
   inferArchFromAssetName,
-} from "./device-apk";
+} from "@/features/downloads/domain/device-apk";
 
 export interface WindowsReleaseInfo {
   downloadUrl: string;

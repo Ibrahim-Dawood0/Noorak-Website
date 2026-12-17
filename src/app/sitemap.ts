@@ -1,6 +1,6 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { getPublishedBlogPosts } from "@/lib/blog";
+import { getPublishedBlogPosts } from "@/features/blog/infrastructure/supabase-blog.repo";
 import { buildLocalizedPath, SUPPORTED_LOCALES } from "@/lib/i18n";
 
 export const revalidate = 60;

@@ -1,10 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import {
   createSupabaseServiceClient,
   getAuthenticatedAdmin,
-} from "@/lib/supabase/server";
+} from "@/shared/infra/supabase/server";
 
 export async function PATCH(
   req: NextRequest,

@@ -1,22 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { FeedbackStatus } from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
-
-const VALID_STATUSES = new Set<FeedbackStatus>([
-  "new",
-  "reviewing",
-  "resolved",
-  "archived",
-]);
-
-function parseIds(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((id): id is string => typeof id === "string" && id.trim().length > 0)
-    .slice(0, 100);
-}
+import {
+  isValidFeedbackStatus,
+  parseFeedbackIds,
+} from "@/features/feedback/domain/feedback-rules";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function PATCH(req: NextRequest) {
   const auth = await getAuthenticatedAdmin();
@@ -31,15 +20,15 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  const ids = parseIds(body.ids);
+  const ids = parseFeedbackIds(body.ids);
   if (ids.length === 0) {
     return NextResponse.json({ ok: false, error: "No items selected" }, { status: 400 });
   }
-  if (!body.status || !VALID_STATUSES.has(body.status as FeedbackStatus)) {
+  if (!isValidFeedbackStatus(body.status)) {
     return NextResponse.json({ ok: false, error: "Invalid status" }, { status: 400 });
   }
 
-  const nextStatus = body.status as FeedbackStatus;
+  const nextStatus = body.status;
   const resolvedAt = nextStatus === "resolved" ? new Date().toISOString() : null;
 
   const { data, error } = await auth.supabase
@@ -79,7 +68,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  const ids = parseIds(body.ids);
+  const ids = parseFeedbackIds(body.ids);
   if (ids.length === 0) {
     return NextResponse.json({ ok: false, error: "No items selected" }, { status: 400 });
   }

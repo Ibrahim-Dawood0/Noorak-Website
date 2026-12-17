@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   parseOptionalPublishedAt,
-  revalidateBlogPaths,
   sanitizeBlogCategory,
   sanitizeBlogFaq,
   sanitizeBlogKeywords,
@@ -9,9 +8,10 @@ import {
   sanitizeBlogStatus,
   sanitizeOptionalText,
   sanitizeReadingMinutes,
-} from "@/lib/admin-blog-validation";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+} from "@/features/blog/domain/blog-rules";
+import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function PATCH(
   req: NextRequest,

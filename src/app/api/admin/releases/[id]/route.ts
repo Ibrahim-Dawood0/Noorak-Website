@@ -1,12 +1,12 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import {
   ReleaseHighlight,
   ReleaseHighlightType,
   ReleaseType,
-} from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
+} from "@/shared/domain/entities";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 const VALID_RELEASE_TYPES = new Set<ReleaseType>([
   "major",

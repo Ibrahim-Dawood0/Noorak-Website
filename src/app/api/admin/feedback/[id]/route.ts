@@ -1,22 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { recordAdminLog } from "@/lib/supabase/audit";
-import { FeedbackPriority, FeedbackStatus } from "@/lib/supabase/config";
-import { getAuthenticatedAdmin } from "@/lib/supabase/server";
-
-const VALID_STATUSES = new Set<FeedbackStatus>([
-  "new",
-  "reviewing",
-  "resolved",
-  "archived",
-]);
-
-const VALID_PRIORITIES = new Set<FeedbackPriority>([
-  "low",
-  "medium",
-  "high",
-  "critical",
-]);
+import { validateAdminFeedbackPatch } from "@/features/feedback/domain/feedback-rules";
+import { recordAdminLog } from "@/shared/infra/supabase/audit";
+import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
 export async function PATCH(
   req: NextRequest,
@@ -41,51 +27,14 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  const updatePayload: Record<string, unknown> = {};
-
-  if (body.status !== undefined) {
-    if (!VALID_STATUSES.has(body.status as FeedbackStatus)) {
-      return NextResponse.json({ ok: false, error: "Invalid status" }, { status: 400 });
-    }
-    updatePayload.status = body.status;
-    updatePayload.resolved_at =
-      body.status === "resolved" ? new Date().toISOString() : null;
-  }
-
-  if (body.priority !== undefined) {
-    if (!VALID_PRIORITIES.has(body.priority as FeedbackPriority)) {
-      return NextResponse.json({ ok: false, error: "Invalid priority" }, { status: 400 });
-    }
-    updatePayload.priority = body.priority;
-  }
-
-  if (body.admin_notes !== undefined) {
-    updatePayload.admin_notes =
-      typeof body.admin_notes === "string"
-        ? body.admin_notes.trim().slice(0, 2000) || null
-        : null;
-  }
-
-  if (body.github_issue_url !== undefined) {
-    const trimmed =
-      typeof body.github_issue_url === "string"
-        ? body.github_issue_url.trim().slice(0, 300)
-        : "";
-    if (trimmed && !trimmed.startsWith("https://")) {
-      return NextResponse.json(
-        { ok: false, error: "GitHub URL must start with https://" },
-        { status: 400 }
-      );
-    }
-    updatePayload.github_issue_url = trimmed || null;
-  }
-
-  if (Object.keys(updatePayload).length === 0) {
+  const validated = validateAdminFeedbackPatch(body);
+  if (!validated.ok) {
     return NextResponse.json(
-      { ok: false, error: "No valid fields to update" },
+      { ok: false, error: validated.error },
       { status: 400 }
     );
   }
+  const updatePayload = validated.updatePayload;
 
   const { data, error } = await auth.supabase
     .from("feedback")

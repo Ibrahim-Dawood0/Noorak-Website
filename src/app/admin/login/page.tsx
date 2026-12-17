@@ -1,4 +1,4 @@
-import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+﻿import { AdminLoginForm } from "@/features/admin/presentation/AdminLoginForm";
 
 export default async function AdminLoginPage({
   searchParams,

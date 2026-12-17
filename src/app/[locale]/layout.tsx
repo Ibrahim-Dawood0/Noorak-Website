@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "@/app/globals.css";
-import { PageViewTracker } from "@/components/PageViewTracker";
+import { PageViewTracker } from "@/features/analytics/presentation/PageViewTracker";
 import { siteConfig } from "@/config/site";
 import { sanctuaryFontClasses } from "@/lib/fonts";
 import {

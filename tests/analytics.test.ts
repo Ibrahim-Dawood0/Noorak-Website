@@ -6,7 +6,7 @@ import {
   isBotOrPrefetch,
   normalizeReferrerHost,
   normalizeTrackedPath,
-} from "../src/lib/analytics.ts";
+} from "../src/features/analytics/domain/analytics-rules.ts";
 
 test("normalizeTrackedPath normalizes locales and rejects internal or static paths", () => {
   assert.equal(normalizeTrackedPath("/"), "/");

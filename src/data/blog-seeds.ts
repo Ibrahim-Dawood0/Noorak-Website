@@ -1,4 +1,4 @@
-import { BlogPostItem } from "@/lib/supabase/config";
+﻿import { BlogPostItem } from "@/shared/domain/entities";
 
 export const STARTER_BLOG_POSTS: ReadonlyArray<BlogPostItem> = [
   {

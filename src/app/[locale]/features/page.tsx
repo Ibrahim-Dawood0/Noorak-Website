@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FeaturesPageView } from "@/components/FeaturesPageView";
-import { JsonLd } from "@/components/JsonLd";
+import { FeaturesPageView } from "@/features/landing/presentation/pages/FeaturesPageView";
+import { JsonLd } from "@/shared/ui/JsonLd";
 import { getLatestReleaseInfo } from "@/lib/github-release";
 import {
   getCommonMessages,
