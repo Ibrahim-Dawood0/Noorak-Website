@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { siteConfig } from "@/config/site";
 import { normalizeBlogPostRow } from "@/lib/blog";
 import { getGitHubReleasesAggregate } from "@/lib/github-release";
 import {
@@ -8,7 +9,9 @@ import {
   AppReleaseItem,
   BlogPostItem,
   DownloadEventItem,
+  DynamicSiteSettings,
   FeedbackItem,
+  PageViewItem,
   SiteNoticeItem,
   hasServiceSupabaseEnv,
 } from "@/lib/supabase/config";
@@ -31,8 +34,12 @@ export default async function AdminPage() {
   const [
     feedbackRes,
     postsRes,
+    baselineRes,
+    settingsRes,
     releasesRes,
     noticesRes,
+    viewsRes,
+    viewsCountRes,
     downloadsRes,
     downloadsCountRes,
     githubAggregate,
@@ -51,6 +58,12 @@ export default async function AdminPage() {
       .order("created_at", { ascending: false })
       .limit(100),
     auth.supabase
+      .from("site_counters")
+      .select("value")
+      .eq("key", "downloads_baseline")
+      .maybeSingle(),
+    auth.supabase.from("site_settings").select("key, value"),
+    auth.supabase
       .from("app_releases")
       .select("*")
       .order("released_at", { ascending: false })
@@ -60,6 +73,14 @@ export default async function AdminPage() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(50),
+    auth.supabase
+      .from("page_views")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(5000),
+    auth.supabase
+      .from("page_views")
+      .select("*", { count: "exact", head: true }),
     auth.supabase
       .from("download_events")
       .select("*")
@@ -87,8 +108,38 @@ export default async function AdminPage() {
   const posts: BlogPostItem[] = (postsRes.data ?? []).map((row) =>
     normalizeBlogPostRow(row as Record<string, unknown>)
   );
+  const settingsSchemaMissing = Boolean(settingsRes.error);
+  const settingsMap: Record<string, string | null> = {};
+  if (!settingsRes.error && Array.isArray(settingsRes.data)) {
+    for (const row of settingsRes.data as Array<{
+      key?: string;
+      value?: string | null;
+    }>) {
+      if (row.key) settingsMap[row.key] = row.value ?? null;
+    }
+  }
+  const siteSettings: DynamicSiteSettings = {
+    downloadsBaseline:
+      baselineRes.data && typeof baselineRes.data.value === "number"
+        ? baselineRes.data.value
+        : null,
+    googlePlayUrl: settingsMap.google_play_url || siteConfig.googlePlayUrl,
+    appStoreUrl: settingsMap.app_store_url || siteConfig.appStoreUrl,
+    microsoftStoreUrl: settingsMap.microsoft_store_url || null,
+    wingetCommand: settingsMap.winget_command || null,
+    windowsSmartscreenHint:
+      settingsMap.windows_smartscreen_hint === undefined
+        ? true
+        : settingsMap.windows_smartscreen_hint !== "false",
+  };
   const releases = (releasesRes.data ?? []) as AppReleaseItem[];
   const notices = (noticesRes.data ?? []) as SiteNoticeItem[];
+  const viewsSchemaMissing = Boolean(viewsRes.error);
+  const pageViews = (viewsRes.data ?? []) as PageViewItem[];
+  const totalSiteVisits =
+    typeof viewsCountRes.count === "number"
+      ? viewsCountRes.count
+      : pageViews.length;
   const downloadEvents = (downloadsRes.data ?? []) as DownloadEventItem[];
   const totalSiteDownloads =
     typeof downloadsCountRes.count === "number"
@@ -107,8 +158,13 @@ export default async function AdminPage() {
       feedbackItems={feedbackItems}
       posts={posts}
       postsSchemaMissing={postsSchemaMissing}
+      siteSettings={siteSettings}
+      settingsSchemaMissing={settingsSchemaMissing}
       releases={releases}
       notices={notices}
+      pageViews={pageViews}
+      totalSiteVisits={totalSiteVisits}
+      viewsSchemaMissing={viewsSchemaMissing}
       downloadEvents={downloadEvents}
       totalSiteDownloads={totalSiteDownloads}
       githubReleases={githubAggregate.releases}

@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { SANCTUARY_PRIMARY_CTA } from "@/components/GeometricMotifs";
+import { MarkdownArticleBody } from "@/components/MarkdownArticleBody";
 import { normalizeBlogPostRow } from "@/lib/blog-shared";
 import { formatUtcDate } from "@/lib/format";
 import {
@@ -24,7 +25,7 @@ import {
   BlogPostItem,
   BlogPostStatus,
 } from "@/lib/supabase/config";
-import { ToastType } from "./AdminUi";
+import { ToastType, ADMIN_COMPACT_INPUT_CLASS, ADMIN_FOCUS_RING, ADMIN_INPUT_CLASS, ADMIN_SECONDARY_BTN, ADMIN_TEXTAREA_CLASS, AdminEmptyState, AdminFilterPills, AdminPanel } from "./AdminUi";
 
 const CATEGORY_LABELS: Record<BlogPostCategory, string> = {
   adhan_reliability: "موثوقية الأذان والهواتف",
@@ -47,42 +48,77 @@ function slugifyAscii(value: string): string {
 export function PostsTab({
   posts,
   schemaMissing,
+  initialPostToEdit,
   onPostsChange,
   onNotify,
 }: {
   posts: BlogPostItem[];
   schemaMissing: boolean;
+  initialPostToEdit?: BlogPostItem | null;
   onPostsChange: (next: BlogPostItem[]) => void;
   onNotify: (type: ToastType, message: string) => void;
 }) {
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(
+    initialPostToEdit?.id ?? null
+  );
   const [langTab, setLangTab] = useState<"ar" | "en">("ar");
+  const [editorView, setEditorView] = useState<"write" | "split" | "preview">("split");
   const [statusFilter, setStatusFilter] = useState<"all" | BlogPostStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const [slug, setSlug] = useState("");
-  const [category, setCategory] = useState<BlogPostCategory>("adhan_reliability");
-  const [status, setStatus] = useState<BlogPostStatus>("published");
-  const [readingMinutes, setReadingMinutes] = useState(4);
-  const [isFeatured, setIsFeatured] = useState(false);
+  const [slug, setSlug] = useState(initialPostToEdit?.slug ?? "");
+  const [category, setCategory] = useState<BlogPostCategory>(
+    initialPostToEdit?.category ?? "adhan_reliability"
+  );
+  const [status, setStatus] = useState<BlogPostStatus>(
+    initialPostToEdit?.status ?? "published"
+  );
+  const [readingMinutes, setReadingMinutes] = useState(
+    initialPostToEdit?.reading_minutes ?? 4
+  );
+  const [isFeatured, setIsFeatured] = useState(
+    initialPostToEdit?.is_featured ?? false
+  );
 
-  const [titleAr, setTitleAr] = useState("");
-  const [excerptAr, setExcerptAr] = useState("");
-  const [tldrAr, setTldrAr] = useState("");
-  const [contentMdAr, setContentMdAr] = useState("");
-  const [seoTitleAr, setSeoTitleAr] = useState("");
-  const [seoDescAr, setSeoDescAr] = useState("");
-  const [seoKeywordsAr, setSeoKeywordsAr] = useState("");
-  const [faqAr, setFaqAr] = useState<BlogFaqItem[]>([]);
+  const [titleAr, setTitleAr] = useState(initialPostToEdit?.title_ar ?? "");
+  const [excerptAr, setExcerptAr] = useState(initialPostToEdit?.excerpt_ar ?? "");
+  const [tldrAr, setTldrAr] = useState(initialPostToEdit?.tldr_ar ?? "");
+  const [contentMdAr, setContentMdAr] = useState(
+    initialPostToEdit?.content_md_ar ?? ""
+  );
+  const [seoTitleAr, setSeoTitleAr] = useState(
+    initialPostToEdit?.seo_title_ar ?? ""
+  );
+  const [seoDescAr, setSeoDescAr] = useState(
+    initialPostToEdit?.seo_description_ar ?? ""
+  );
+  const [seoKeywordsAr, setSeoKeywordsAr] = useState(
+    initialPostToEdit?.seo_keywords_ar.join(", ") ?? ""
+  );
+  const [faqAr, setFaqAr] = useState<BlogFaqItem[]>(
+    initialPostToEdit?.faq_ar ?? []
+  );
 
-  const [titleEn, setTitleEn] = useState("");
-  const [excerptEn, setExcerptEn] = useState("");
-  const [tldrEn, setTldrEn] = useState("");
-  const [contentMdEn, setContentMdEn] = useState("");
-  const [seoTitleEn, setSeoTitleEn] = useState("");
-  const [seoDescEn, setSeoDescEn] = useState("");
-  const [seoKeywordsEn, setSeoKeywordsEn] = useState("");
-  const [faqEn, setFaqEn] = useState<BlogFaqItem[]>([]);
+  const [titleEn, setTitleEn] = useState(initialPostToEdit?.title_en ?? "");
+  const [excerptEn, setExcerptEn] = useState(
+    initialPostToEdit?.excerpt_en ?? ""
+  );
+  const [tldrEn, setTldrEn] = useState(initialPostToEdit?.tldr_en ?? "");
+  const [contentMdEn, setContentMdEn] = useState(
+    initialPostToEdit?.content_md_en ?? ""
+  );
+  const [seoTitleEn, setSeoTitleEn] = useState(
+    initialPostToEdit?.seo_title_en ?? ""
+  );
+  const [seoDescEn, setSeoDescEn] = useState(
+    initialPostToEdit?.seo_description_en ?? ""
+  );
+  const [seoKeywordsEn, setSeoKeywordsEn] = useState(
+    initialPostToEdit?.seo_keywords_en.join(", ") ?? ""
+  );
+  const [faqEn, setFaqEn] = useState<BlogFaqItem[]>(
+    initialPostToEdit?.faq_en ?? []
+  );
 
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
@@ -333,56 +369,46 @@ export function PostsTab({
       )}
 
       {/* Top Actions Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8B467]/20 bg-[#0D1915] p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              { id: "all", label: `الكل (${posts.length})` },
+      <AdminPanel className="p-4 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <AdminFilterPills<"all" | BlogPostStatus>
+            ariaLabel="تصفية المقالات حسب الحالة"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "all", label: "الكل", count: posts.length },
               {
-                id: "published",
-                label: `منشور (${posts.filter((p) => p.status === "published").length})`,
+                value: "published",
+                label: "منشور",
+                count: posts.filter((p) => p.status === "published").length,
               },
               {
-                id: "draft",
-                label: `مسودة (${posts.filter((p) => p.status === "draft").length})`,
+                value: "draft",
+                label: "مسودة",
+                count: posts.filter((p) => p.status === "draft").length,
               },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setStatusFilter(f.id)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
-                statusFilter === f.id
-                  ? "border-[#D8B467]/60 bg-[#1B5E4F]/35 text-[#F5DFA4]"
-                  : "border-white/10 bg-[#07100D] text-[#9FB0A8] hover:text-white"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+            ]}
+          />
 
-        <button
-          type="button"
-          onClick={() => void handleSeedStarterPosts()}
-          disabled={seeding || schemaMissing}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D8B467]/35 bg-[#07100D] px-3.5 text-xs font-bold text-[#E5C67E] transition-colors hover:bg-[#132922] disabled:opacity-50"
-        >
-          {seeding ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <FilePlus2 className="h-3.5 w-3.5" />
-          )}
-          <span>استيراد المقالات التأسيسية الـ 4</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => void handleSeedStarterPosts()}
+            disabled={seeding || schemaMissing}
+            className={ADMIN_SECONDARY_BTN}
+          >
+            {seeding ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FilePlus2 className="h-3.5 w-3.5" />
+            )}
+            <span>استيراد المقالات التأسيسية الـ 4</span>
+          </button>
+        </div>
+      </AdminPanel>
 
       {/* Article Editor Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-3xl border border-[#D8B467]/25 bg-[#0D1915] p-6"
-      >
+      <AdminPanel corners tone="surface">
+      <form onSubmit={handleSubmit}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D8B467]/15 pb-4">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-[#D8B467]" />
@@ -396,7 +422,7 @@ export function PostsTab({
               <button
                 type="button"
                 onClick={() => setLangTab("ar")}
-                className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                className={`min-h-8 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${ADMIN_FOCUS_RING} ${
                   langTab === "ar"
                     ? "bg-[#1B5E4F] text-[#F5DFA4]"
                     : "text-[#9FB0A8] hover:text-white"
@@ -407,7 +433,7 @@ export function PostsTab({
               <button
                 type="button"
                 onClick={() => setLangTab("en")}
-                className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                className={`min-h-8 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${ADMIN_FOCUS_RING} ${
                   langTab === "en"
                     ? "bg-[#1B5E4F] text-[#F5DFA4]"
                     : "text-[#9FB0A8] hover:text-white"
@@ -421,7 +447,7 @@ export function PostsTab({
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex h-8 items-center gap-1 rounded-xl border border-white/15 px-3 text-xs text-[#9FB0A8] hover:text-white"
+                className={`inline-flex min-h-9 items-center gap-1 rounded-xl border border-white/15 px-3 text-xs text-[#9FB0A8] hover:text-white ${ADMIN_FOCUS_RING}`}
               >
                 <X className="h-3.5 w-3.5" />
                 <span>إلغاء</span>
@@ -451,7 +477,7 @@ export function PostsTab({
               onChange={(e) => setSlug(e.target.value)}
               placeholder="fix-adhan-lockscreen-xiaomi"
               required
-              className="font-latin h-10 w-full rounded-xl border border-[#D8B467]/25 bg-[#07100D] px-3 text-sm text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
+              className={`${ADMIN_INPUT_CLASS} font-latin`}
             />
           </div>
 
@@ -462,7 +488,7 @@ export function PostsTab({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as BlogPostCategory)}
-              className="h-10 w-full rounded-xl border border-[#D8B467]/25 bg-[#07100D] px-3 text-xs font-bold text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
+              className={`${ADMIN_INPUT_CLASS} text-xs font-bold`}
             >
               {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
                 <option key={k} value={k}>
@@ -484,7 +510,7 @@ export function PostsTab({
               onChange={(e) =>
                 setReadingMinutes(Math.max(1, Math.min(60, Number(e.target.value) || 4)))
               }
-              className="font-latin h-10 w-full rounded-xl border border-[#D8B467]/25 bg-[#07100D] px-3 text-sm text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
+              className={`${ADMIN_INPUT_CLASS} font-latin tabular-nums`}
             />
           </div>
         </div>
@@ -552,44 +578,97 @@ export function PostsTab({
             </div>
           </div>
 
-          {/* Markdown Editor + Quick Insert */}
+          {/* Markdown Editor + Split / Live Preview */}
           <div>
-            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-bold text-[#D8B467]">
-                {langTab === "ar"
-                  ? "محتوى المقال (Markdown منظم) *"
-                  : "Article Body (Structured Markdown)"}
-              </label>
-              <div className="flex flex-wrap gap-1">
-                {[
-                  { label: "+ عنوان H2", snippet: "## عنوان فرعي\n\nنص الفقرة هنا." },
-                  { label: "+ قائمة", snippet: "- **نقطة مهمة:** تفاصيل الشرح." },
-                  { label: "+ خطوات", snippet: "1. الخطوة الأولى.\n2. الخطوة الثانية." },
-                  { label: "+ اقتباس", snippet: "> ملاحظة: اقرأ [الدليل الكامل](/guide)." },
-                ].map((btn) => (
-                  <button
-                    key={btn.label}
-                    type="button"
-                    onClick={() => insertMarkdownSnippet(btn.snippet)}
-                    className="rounded-lg border border-[#D8B467]/25 bg-[#07100D] px-2 py-1 text-[10.5px] font-semibold text-[#E5C67E] hover:border-[#D8B467]"
-                  >
-                    {btn.label}
-                  </button>
-                ))}
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="text-xs font-bold text-[#D8B467]">
+                  {langTab === "ar"
+                    ? "محتوى المقال (Markdown منظم) *"
+                    : "Article Body (Structured Markdown)"}
+                </label>
+                <div className="inline-flex rounded-xl border border-[#D8B467]/25 bg-[#07100D] p-0.5 text-[11px] font-bold">
+                  {(
+                    [
+                      { id: "write", label: "تحرير" },
+                      { id: "split", label: "مقسوم" },
+                      { id: "preview", label: "معاينة" },
+                    ] as const
+                  ).map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setEditorView(mode.id)}
+                      className={`min-h-7 rounded-lg px-2.5 py-0.5 transition-colors ${ADMIN_FOCUS_RING} ${
+                        editorView === mode.id
+                          ? "bg-[#1B5E4F] text-[#F5DFA4]"
+                          : "text-[#9FB0A8] hover:text-white"
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {editorView !== "preview" && (
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: "+ عنوان H2", snippet: "## عنوان فرعي\n\nنص الفقرة هنا." },
+                    { label: "+ قائمة", snippet: "- **نقطة مهمة:** تفاصيل الشرح." },
+                    { label: "+ خطوات", snippet: "1. الخطوة الأولى.\n2. الخطوة الثانية." },
+                    { label: "+ اقتباس", snippet: "> ملاحظة: اقرأ [الدليل الكامل](/guide)." },
+                  ].map((btn) => (
+                    <button
+                      key={btn.label}
+                      type="button"
+                      onClick={() => insertMarkdownSnippet(btn.snippet)}
+                      className={`rounded-lg border border-[#D8B467]/25 bg-[#07100D] px-2.5 py-1 text-[10.5px] font-semibold text-[#E5C67E] hover:border-[#D8B467] ${ADMIN_FOCUS_RING}`}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-            <textarea
-              dir={langTab === "ar" ? "rtl" : "ltr"}
-              rows={9}
-              value={langTab === "ar" ? contentMdAr : contentMdEn}
-              onChange={(e) =>
-                langTab === "ar"
-                  ? setContentMdAr(e.target.value)
-                  : setContentMdEn(e.target.value)
-              }
-              required={langTab === "ar"}
-              className="w-full rounded-xl border border-[#D8B467]/25 bg-[#07100D] p-3 text-xs leading-relaxed text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
-            />
+
+            <div
+              className={`grid gap-4 ${
+                editorView === "split" ? "xl:grid-cols-2" : "grid-cols-1"
+              }`}
+            >
+              {editorView !== "preview" && (
+                <textarea
+                  dir={langTab === "ar" ? "rtl" : "ltr"}
+                  rows={12}
+                  value={langTab === "ar" ? contentMdAr : contentMdEn}
+                  onChange={(e) =>
+                    langTab === "ar"
+                      ? setContentMdAr(e.target.value)
+                      : setContentMdEn(e.target.value)
+                  }
+                  required={langTab === "ar"}
+                  className={`${ADMIN_TEXTAREA_CLASS} min-h-[280px] text-xs`}
+                />
+              )}
+
+              {editorView !== "write" && (
+                <div
+                  dir={langTab === "ar" ? "rtl" : "ltr"}
+                  className="min-h-[280px] max-h-[460px] overflow-y-auto rounded-xl border border-[#D8B467]/25 bg-[#0A1410] p-5"
+                >
+                  {(langTab === "ar" ? contentMdAr : contentMdEn).trim() ? (
+                    <MarkdownArticleBody
+                      markdown={langTab === "ar" ? contentMdAr : contentMdEn}
+                    />
+                  ) : (
+                    <p className="text-xs text-[#92A49B]">
+                      اكتب نصاً في المحرر لتظهر المعاينة الحية هنا مباشرة...
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* SEO Fields with Live Character Counters */}
@@ -767,19 +846,20 @@ export function PostsTab({
           <button
             type="submit"
             disabled={saving || schemaMissing}
-            className={`inline-flex h-11 items-center gap-2 rounded-xl px-6 text-xs font-bold ${SANCTUARY_PRIMARY_CTA} disabled:opacity-50`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-6 text-xs font-bold ${SANCTUARY_PRIMARY_CTA} ${ADMIN_FOCUS_RING} disabled:opacity-50`}
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{editingId ? "حفظ التعديلات" : "حفظ ونشر المقال"}</span>
           </button>
         </div>
       </form>
+      </AdminPanel>
 
       {/* Posts List */}
-      <div className="rounded-3xl border border-[#D8B467]/20 bg-[#0D1915] p-6">
+      <AdminPanel>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-sacred text-xl font-bold text-[#F4EFE4]">
-            المقالات المسجلة ({filteredPosts.length})
+            المقالات المسجلة (<span className="font-latin tabular-nums">{filteredPosts.length}</span>)
           </h3>
           <div className="relative w-full sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#92A49B]" />
@@ -787,16 +867,16 @@ export function PostsTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="بحث بالعنوان أو Slug..."
-              className="h-9 w-full rounded-xl border border-[#D8B467]/25 bg-[#07100D] ps-9 pe-3 text-xs text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
+              className={`${ADMIN_COMPACT_INPUT_CLASS} w-full ps-9`}
             />
           </div>
         </div>
 
         {filteredPosts.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#D8B467]/20 p-6 text-center text-xs text-[#92A49B]">
-            لا توجد مقالات محفوظة في قاعدة البيانات بعد. اضغط «استيراد المقالات التأسيسية
-            الـ 4» بالأعلى لإدارتها من هنا مباشرة.
-          </p>
+          <AdminEmptyState
+            title="لا توجد مقالات مطابقة"
+            description="لا توجد مقالات محفوظة تطابق البحث الحالي، أو يمكنك استيراد المقالات التأسيسية الـ 4 بالأعلى."
+          />
         ) : (
           <div className="space-y-3">
             {filteredPosts.map((post) => {
@@ -804,33 +884,33 @@ export function PostsTab({
               return (
                 <div
                   key={post.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D8B467]/18 bg-[#07100D] p-4"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D8B467]/18 bg-[#07100D] p-4"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
                       <span
-                        className={`rounded-md px-2 py-0.5 font-bold ${
+                        className={`rounded-sm px-2 py-0.5 font-bold ${
                           post.status === "published"
-                            ? "bg-[#10B981]/15 text-[#6EE7B7]"
+                            ? "bg-[#2A8772]/25 text-[#8CD9C3]"
                             : "bg-white/10 text-[#CBD5CE]"
                         }`}
                       >
                         {post.status === "published" ? "منشور" : "مسودة"}
                       </span>
                       {post.is_featured && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#D8B467]/20 px-2 py-0.5 font-bold text-[#F5DFA4]">
+                        <span className="inline-flex items-center gap-1 rounded-sm bg-[#D8B467]/20 px-2 py-0.5 font-bold text-[#F5DFA4]">
                           <Star className="h-3 w-3" />
                           <span>مميز</span>
                         </span>
                       )}
-                      <span className="rounded-md border border-[#D8B467]/25 px-2 py-0.5 text-[#D8B467]">
+                      <span className="rounded-sm border border-[#D8B467]/25 px-2 py-0.5 text-[#D8B467]">
                         {CATEGORY_LABELS[post.category]}
                       </span>
                       <span className="font-latin text-[#92A49B]">
                         /{post.slug}
                       </span>
                       {post.published_at && (
-                        <span className="font-latin text-[#92A49B]">
+                        <span className="font-latin tabular-nums text-[#92A49B]">
                           {formatUtcDate(post.published_at, "ar")}
                         </span>
                       )}
@@ -845,7 +925,7 @@ export function PostsTab({
                       href={`/blog/${post.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 px-2.5 text-[11px] text-[#CBD5CE] hover:border-[#D8B467] hover:text-[#F5DFA4]"
+                      className={`inline-flex min-h-9 items-center gap-1 rounded-lg border border-white/15 px-2.5 text-[11px] text-[#CBD5CE] hover:border-[#D8B467] hover:text-[#F5DFA4] ${ADMIN_FOCUS_RING}`}
                     >
                       <ExternalLink className="h-3 w-3" />
                       <span>معاينة</span>
@@ -854,7 +934,7 @@ export function PostsTab({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleToggleStatus(post)}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D8B467]/30 px-2.5 text-[11px] font-semibold text-[#E5C67E] hover:bg-white/5"
+                      className={`inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#D8B467]/30 px-2.5 text-[11px] font-semibold text-[#E5C67E] hover:bg-white/5 ${ADMIN_FOCUS_RING}`}
                     >
                       {post.status === "published" ? (
                         <>
@@ -872,7 +952,7 @@ export function PostsTab({
                       type="button"
                       disabled={busy}
                       onClick={() => loadForEdit(post)}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#2A8772]/40 bg-[#14372E]/50 px-2.5 text-[11px] font-semibold text-[#8CD9C3] hover:brightness-110"
+                      className={`inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#2A8772]/40 bg-[#14372E]/50 px-2.5 text-[11px] font-semibold text-[#8CD9C3] hover:brightness-110 ${ADMIN_FOCUS_RING}`}
                     >
                       <Edit3 className="h-3 w-3" />
                       <span>تعديل</span>
@@ -882,7 +962,7 @@ export function PostsTab({
                       disabled={busy}
                       onClick={() => void handleDelete(post)}
                       aria-label="حذف المقال"
-                      className="inline-flex h-8 items-center justify-center rounded-lg border border-[#EF4444]/35 px-2.5 text-[11px] text-[#FCA5A5] hover:bg-[#EF4444]/10"
+                      className={`inline-flex min-h-9 items-center justify-center rounded-lg border border-[#EF4444]/35 px-2.5 text-[11px] text-[#FCA5A5] hover:bg-[#EF4444]/10 ${ADMIN_FOCUS_RING}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -892,7 +972,7 @@ export function PostsTab({
             })}
           </div>
         )}
-      </div>
+      </AdminPanel>
     </div>
   );
 }

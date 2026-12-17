@@ -8,10 +8,13 @@ import {
   ExternalLink,
   GitPullRequest,
   Loader2,
+  Mail,
   Search,
+  Smartphone,
   Square,
   Trash2,
 } from "lucide-react";
+import { SANCTUARY_PRIMARY_CTA } from "@/components/GeometricMotifs";
 import { siteConfig } from "@/config/site";
 import { downloadCsv } from "@/lib/admin-csv";
 import {
@@ -20,7 +23,16 @@ import {
   FeedbackPriority,
   FeedbackStatus,
 } from "@/lib/supabase/config";
-import { ToastType } from "./AdminUi";
+import {
+  ADMIN_COMPACT_INPUT_CLASS,
+  ADMIN_FOCUS_RING,
+  ADMIN_SECONDARY_BTN,
+  ADMIN_TEXTAREA_CLASS,
+  AdminEmptyState,
+  AdminFilterPills,
+  AdminPanel,
+  ToastType,
+} from "./AdminUi";
 
 const STATUS_LABELS: Record<FeedbackStatus, string> = {
   new: "جديد",
@@ -30,9 +42,9 @@ const STATUS_LABELS: Record<FeedbackStatus, string> = {
 };
 
 const STATUS_BADGE: Record<FeedbackStatus, string> = {
-  new: "border-[#F59E0B]/40 bg-[#F59E0B]/12 text-[#FCD34D]",
-  reviewing: "border-[#38BDF8]/40 bg-[#38BDF8]/12 text-[#7DD3FC]",
-  resolved: "border-[#10B981]/40 bg-[#10B981]/12 text-[#6EE7B7]",
+  new: "border-[#F59E0B]/45 bg-[#F59E0B]/12 text-[#FCD34D]",
+  reviewing: "border-[#D8B467]/45 bg-[#D8B467]/12 text-[#F5DFA4]",
+  resolved: "border-[#2A8772]/50 bg-[#112E25] text-[#8CD9C3]",
   archived: "border-white/15 bg-white/5 text-[#92A49B]",
 };
 
@@ -98,6 +110,7 @@ export function FeedbackTab({
   const [categoryFilter, setCategoryFilter] = useState<FeedbackCategory | "all">("all");
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
   const [bulkLoading, setBulkLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -163,6 +176,22 @@ export function FeedbackTab({
       );
     });
   }, [items, statusFilter, categoryFilter, search]);
+
+  const activeItem =
+    filtered.find((item) => item.id === activeId) ?? filtered[0] ?? null;
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<FeedbackStatus, number> = {
+      new: 0,
+      reviewing: 0,
+      resolved: 0,
+      archived: 0,
+    };
+    items.forEach((item) => {
+      counts[item.status] += 1;
+    });
+    return counts;
+  }, [items]);
 
   const allVisibleSelected =
     filtered.length > 0 && filtered.every((item) => selectedIds.has(item.id));
@@ -335,75 +364,89 @@ export function FeedbackTab({
     onNotify("info", `تم تصدير ${filtered.length} بلاغ إلى CSV.`);
   };
 
+  const activeDraft = activeItem ? getDraft(activeItem) : null;
+  const activeDirty = activeItem ? isDirty(activeItem) : false;
+  const activeSaving = activeItem ? savingId === activeItem.id : false;
+  const activeSaved = activeItem ? savedId === activeItem.id : false;
+
   return (
     <div className="space-y-5">
-      {/* Filters & Export */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--sanctuary-border)] bg-[#0D1915] p-4 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {(["all", "new", "reviewing", "resolved", "archived"] as const).map(
-            (st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  statusFilter === st
-                    ? "border-[#D8B467]/55 bg-[#1B5E4F]/60 text-[#F6E2A8]"
-                    : "border-[var(--sanctuary-border)] bg-[#07100D] text-[#92A49B] hover:text-white"
-                }`}
-              >
-                {st === "all" ? `الكل (${items.length})` : STATUS_LABELS[st]}
-              </button>
-            )
-          )}
-        </div>
+      {/* Filters & Export Bar */}
+      <AdminPanel className="p-4 sm:p-4">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <AdminFilterPills<FeedbackStatus | "all">
+            ariaLabel="تصفية البلاغات حسب الحالة"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "all", label: "الكل", count: items.length },
+              { value: "new", label: STATUS_LABELS.new, count: statusCounts.new },
+              {
+                value: "reviewing",
+                label: STATUS_LABELS.reviewing,
+                count: statusCounts.reviewing,
+              },
+              {
+                value: "resolved",
+                label: STATUS_LABELS.resolved,
+                count: statusCounts.resolved,
+              },
+              {
+                value: "archived",
+                label: STATUS_LABELS.archived,
+                count: statusCounts.archived,
+              },
+            ]}
+          />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={categoryFilter}
-            onChange={(e) =>
-              setCategoryFilter(e.target.value as FeedbackCategory | "all")
-            }
-            className="h-9 rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-3 text-xs text-[#F2EFE9] focus:border-[#D8B467] focus:outline-none"
-          >
-            <option value="all">كل التصنيفات</option>
-            {(Object.keys(CATEGORY_LABELS) as FeedbackCategory[]).map((cat) => (
-              <option key={cat} value={cat}>
-                {CATEGORY_LABELS[cat]}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="تصفية حسب التصنيف"
+              value={categoryFilter}
+              onChange={(e) =>
+                setCategoryFilter(e.target.value as FeedbackCategory | "all")
+              }
+              className={ADMIN_COMPACT_INPUT_CLASS}
+            >
+              <option value="all">كل التصنيفات</option>
+              {(Object.keys(CATEGORY_LABELS) as FeedbackCategory[]).map((cat) => (
+                <option key={cat} value={cat}>
+                  {CATEGORY_LABELS[cat]}
+                </option>
+              ))}
+            </select>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 start-3 h-3.5 w-3.5 text-[#92A49B]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث في الرسائل أو الإصدار..."
-              className="h-9 w-56 rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] ps-8 pe-3 text-xs text-[#F2EFE9] placeholder:text-[#5F7068] focus:border-[#D8B467] focus:outline-none"
-            />
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#92A49B]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="بحث في الرسائل أو الإصدار..."
+                className={`${ADMIN_COMPACT_INPUT_CLASS} w-56 ps-8`}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={filtered.length === 0}
+              className={ADMIN_SECONDARY_BTN}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>CSV</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            disabled={filtered.length === 0}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D8B467]/30 bg-[#07100D] px-3 text-xs font-semibold text-[#E5C67E] transition-colors hover:bg-[#132922] disabled:opacity-40"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>CSV</span>
-          </button>
         </div>
-      </div>
+      </AdminPanel>
 
       {/* Bulk Actions Bar */}
       {filtered.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D8B467]/20 bg-[#0A1511] px-4 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8B467]/20 bg-[#0A1410] px-4 py-2.5 text-xs">
           <button
             type="button"
             onClick={toggleSelectAllVisible}
-            className="inline-flex items-center gap-2 font-semibold text-[#D7E0DC] hover:text-[#F6E2A8]"
+            className={`inline-flex min-h-9 items-center gap-2 rounded-lg px-2 font-semibold text-[#D7E0DC] hover:text-[#F6E2A8] ${ADMIN_FOCUS_RING}`}
           >
             {allVisibleSelected ? (
               <CheckSquare className="h-4 w-4 text-[#D8B467]" />
@@ -420,13 +463,13 @@ export function FeedbackTab({
           {selectedIds.size > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[#E5C67E]">
-                محدد: <strong className="font-latin">{selectedIds.size}</strong>
+                محدد: <strong className="font-latin tabular-nums">{selectedIds.size}</strong>
               </span>
               <button
                 type="button"
                 disabled={bulkLoading}
                 onClick={() => void handleBulkStatus("reviewing")}
-                className="rounded-lg border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-1 text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#38BDF8]/20"
+                className={`min-h-8 rounded-lg border border-[#D8B467]/40 bg-[#D8B467]/12 px-2.5 text-[11px] font-semibold text-[#F5DFA4] hover:bg-[#D8B467]/20 ${ADMIN_FOCUS_RING}`}
               >
                 قيد المراجعة
               </button>
@@ -434,7 +477,7 @@ export function FeedbackTab({
                 type="button"
                 disabled={bulkLoading}
                 onClick={() => void handleBulkStatus("resolved")}
-                className="rounded-lg border border-[#10B981]/35 bg-[#10B981]/10 px-2.5 py-1 text-[11px] font-semibold text-[#6EE7B7] hover:bg-[#10B981]/20"
+                className={`min-h-8 rounded-lg border border-[#2A8772]/45 bg-[#112E25] px-2.5 text-[11px] font-semibold text-[#8CD9C3] hover:brightness-110 ${ADMIN_FOCUS_RING}`}
               >
                 تم الحل
               </button>
@@ -442,7 +485,7 @@ export function FeedbackTab({
                 type="button"
                 disabled={bulkLoading}
                 onClick={() => void handleBulkStatus("archived")}
-                className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-[#D7E0DC] hover:bg-white/10"
+                className={`min-h-8 rounded-lg border border-white/15 bg-white/5 px-2.5 text-[11px] font-semibold text-[#D7E0DC] hover:bg-white/10 ${ADMIN_FOCUS_RING}`}
               >
                 أرشفة
               </button>
@@ -450,7 +493,7 @@ export function FeedbackTab({
                 type="button"
                 disabled={bulkLoading}
                 onClick={() => void handleBulkDelete()}
-                className="rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FCA5A5] hover:bg-[#EF4444]/20"
+                className={`min-h-8 rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 px-2.5 text-[11px] font-semibold text-[#FCA5A5] hover:bg-[#EF4444]/20 ${ADMIN_FOCUS_RING}`}
               >
                 حذف المحدد
               </button>
@@ -459,95 +502,168 @@ export function FeedbackTab({
         </div>
       )}
 
-      {/* Items */}
+      {/* Dual-Pane Split Triage Workspace */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--sanctuary-border)] bg-[#0D1915] p-10 text-center text-sm text-[#92A49B]">
-          لا توجد بلاغات مطابقة للفلاتر الحالية.
-        </div>
+        <AdminEmptyState
+          title="لا توجد بلاغات مطابقة للفلاتر الحالية"
+          description="جرّب تغيير فلتر الحالة أو مسح عبارة البحث لعرض جميع الملاحظات الواردة من المستخدمين."
+        />
       ) : (
-        <div className="space-y-4">
-          {filtered.map((item) => {
-            const draft = getDraft(item);
-            const dirty = isDirty(item);
-            const selected = selectedIds.has(item.id);
-            const isSaving = savingId === item.id;
-            const isSaved = savedId === item.id;
+        <div className="grid items-start gap-5 lg:grid-cols-12">
+          {/* Triage Queue (Start / 5 Cols) */}
+          <div className="space-y-2.5 lg:col-span-5 lg:max-h-[740px] lg:overflow-y-auto lg:pe-1">
+            {filtered.map((item) => {
+              const dirty = isDirty(item);
+              const selected = selectedIds.has(item.id);
+              const isActive = activeItem?.id === item.id;
 
-            return (
-              <div
-                key={item.id}
-                className={`rounded-2xl border p-5 transition-colors ${
-                  dirty
-                    ? "border-[#D8B467]/55 bg-[#10201A]"
-                    : selected
-                      ? "border-[#10B981]/45 bg-[#0E1E18]"
-                      : "border-[var(--sanctuary-border)] bg-[#0D1915]"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => toggleSelect(item.id)}
-                      aria-label="تحديد البلاغ"
-                      className="rounded-md p-0.5 text-[#92A49B] hover:text-[#D8B467]"
-                    >
-                      {selected ? (
-                        <CheckSquare className="h-4 w-4 text-[#10B981]" />
-                      ) : (
-                        <Square className="h-4 w-4" />
-                      )}
-                    </button>
-                    <span className="rounded-lg border border-[#D8B467]/35 bg-[#132922] px-2.5 py-0.5 font-bold text-[#F2D184]">
-                      {CATEGORY_LABELS[item.category]}
-                    </span>
-                    <span
-                      className={`rounded-lg border px-2 py-0.5 font-bold ${STATUS_BADGE[item.status]}`}
-                    >
-                      {STATUS_LABELS[item.status]}
-                    </span>
-                    <span className="rounded-lg border border-white/10 bg-[#07100D] px-2 py-0.5 text-[#92A49B]">
-                      {item.locale.toUpperCase()}
-                    </span>
-                    {item.app_version && (
-                      <span className="font-latin rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 text-[#6EE7B7]">
-                        {item.app_version}
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => setActiveId(item.id)}
+                  className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                    isActive
+                      ? "border-[#D8B467]/60 bg-gradient-to-b from-[#132922] to-[#0B1713] shadow-sm"
+                      : dirty
+                        ? "border-[#D8B467]/40 bg-[#10201A]"
+                        : "border-[#D8B467]/18 bg-[#0A1410] hover:border-[#D8B467]/38"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSelect(item.id);
+                        }}
+                        aria-label="تحديد البلاغ"
+                        className={`rounded-md p-0.5 text-[#92A49B] hover:text-[#D8B467] ${ADMIN_FOCUS_RING}`}
+                      >
+                        {selected ? (
+                          <CheckSquare className="h-4 w-4 text-[#8CD9C3]" />
+                        ) : (
+                          <Square className="h-4 w-4" />
+                        )}
+                      </button>
+                      <span className="rounded-sm border border-[#D8B467]/30 bg-[#07100D] px-2 py-0.5 font-bold text-[#F5DFA4]">
+                        {CATEGORY_LABELS[item.category]}
                       </span>
-                    )}
-                    {dirty && (
-                      <span className="rounded-lg border border-[#F59E0B]/45 bg-[#F59E0B]/15 px-2 py-0.5 font-bold text-[#FCD34D]">
-                        تعديلات غير محفوظة
+                      <span
+                        className={`rounded-sm border px-2 py-0.5 font-bold ${STATUS_BADGE[item.status]}`}
+                      >
+                        {STATUS_LABELS[item.status]}
+                      </span>
+                      {dirty && (
+                        <span className="rounded-sm border border-[#F59E0B]/45 bg-[#F59E0B]/15 px-1.5 py-0.5 font-bold text-[#FCD34D]">
+                          معدّل
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-latin shrink-0 text-[10px] tabular-nums text-[#7D8F87]">
+                      {new Date(item.created_at).toLocaleDateString("ar-EG")}
+                    </span>
+                  </div>
+
+                  <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#E4EAE7]">
+                    {item.message}
+                  </p>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-[#8EA298]">
+                    <span className="font-latin uppercase">{item.locale}</span>
+                    {item.app_version && (
+                      <span className="font-latin text-[#8CD9C3]">
+                        • {item.app_version}
                       </span>
                     )}
                     {item.device_info && (
-                      <span className="text-[#92A49B]">📱 {item.device_info}</span>
-                    )}
-                    {item.contact && (
-                      <span className="text-[#E5C67E]">✉️ {item.contact}</span>
+                      <span className="truncate">• {item.device_info}</span>
                     )}
                   </div>
-                  <span className="text-[11px] text-[#7D8F87]">
-                    {new Date(item.created_at).toLocaleString("ar-EG")}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Sticky Triage Inspector (End / 7 Cols) */}
+          {activeItem && activeDraft && (
+            <div className="lg:sticky lg:top-24 lg:col-span-7">
+              <AdminPanel corners tone="surface">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8B467]/15 pb-4">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="rounded-sm border border-[#D8B467]/35 bg-[#132922] px-2.5 py-0.5 font-bold text-[#F5DFA4]">
+                      {CATEGORY_LABELS[activeItem.category]}
+                    </span>
+                    <span
+                      className={`rounded-sm border px-2 py-0.5 font-bold ${STATUS_BADGE[activeItem.status]}`}
+                    >
+                      {STATUS_LABELS[activeItem.status]}
+                    </span>
+                    <span className="font-latin rounded-sm border border-[#D8B467]/20 bg-[#07100D] px-2 py-0.5 text-[#92A49B]">
+                      {activeItem.locale.toUpperCase()}
+                    </span>
+                    {activeItem.app_version && (
+                      <span className="font-latin rounded-sm border border-[#2A8772]/45 bg-[#112E25] px-2 py-0.5 text-[#8CD9C3]">
+                        {activeItem.app_version}
+                      </span>
+                    )}
+                    {activeDirty && (
+                      <span className="rounded-sm border border-[#F59E0B]/45 bg-[#F59E0B]/15 px-2 py-0.5 font-bold text-[#FCD34D]">
+                        تعديلات غير محفوظة
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="font-latin text-[11px] tabular-nums text-[#7D8F87]">
+                    {new Date(activeItem.created_at).toLocaleString("ar-EG")}
                   </span>
                 </div>
 
-                <p className="mt-3 whitespace-pre-wrap rounded-xl border border-white/5 bg-[#07100D] p-3.5 text-sm leading-relaxed text-[#F2EFE9]">
-                  {item.message}
-                </p>
+                {/* Full Message Body */}
+                <div className="mt-4 rounded-xl border border-[#D8B467]/15 bg-[#07100D] p-4">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#F2EFE9]">
+                    {activeItem.message}
+                  </p>
+                </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-12">
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] text-[#92A49B]">
+                {/* Device & Contact Metadata */}
+                {(activeItem.device_info || activeItem.contact) && (
+                  <div className="mt-3 flex flex-wrap gap-2.5 text-xs">
+                    {activeItem.device_info && (
+                      <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8B467]/20 bg-[#0A1410] px-3 py-1.5 text-[#92A49B]">
+                        <Smartphone className="h-3.5 w-3.5 text-[#D8B467]" />
+                        <span>{activeItem.device_info}</span>
+                      </div>
+                    )}
+                    {activeItem.contact && (
+                      <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8B467]/20 bg-[#0A1410] px-3 py-1.5 text-[#E5C67E]">
+                        <Mail className="h-3.5 w-3.5 text-[#D8B467]" />
+                        <span dir="ltr" className="font-latin">
+                          {activeItem.contact}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Triage Form Controls */}
+                <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor={`fb-status-${activeItem.id}`}
+                      className="mb-1.5 block text-xs font-semibold text-[#92A49B]"
+                    >
                       الحالة
                     </label>
                     <select
-                      value={draft.status}
+                      id={`fb-status-${activeItem.id}`}
+                      value={activeDraft.status}
                       onChange={(e) =>
-                        setDraftField(item, {
+                        setDraftField(activeItem, {
                           status: e.target.value as FeedbackStatus,
                         })
                       }
-                      className="h-9 w-full rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-2.5 text-xs text-[#F2EFE9]"
+                      className={`${ADMIN_COMPACT_INPUT_CLASS} w-full`}
                     >
                       {(Object.keys(STATUS_LABELS) as FeedbackStatus[]).map((st) => (
                         <option key={st} value={st}>
@@ -557,18 +673,22 @@ export function FeedbackTab({
                     </select>
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-[11px] text-[#92A49B]">
+                  <div>
+                    <label
+                      htmlFor={`fb-priority-${activeItem.id}`}
+                      className="mb-1.5 block text-xs font-semibold text-[#92A49B]"
+                    >
                       الأولوية
                     </label>
                     <select
-                      value={draft.priority}
+                      id={`fb-priority-${activeItem.id}`}
+                      value={activeDraft.priority}
                       onChange={(e) =>
-                        setDraftField(item, {
+                        setDraftField(activeItem, {
                           priority: e.target.value as FeedbackPriority,
                         })
                       }
-                      className="h-9 w-full rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-2.5 text-xs text-[#F2EFE9]"
+                      className={`${ADMIN_COMPACT_INPUT_CLASS} w-full`}
                     >
                       {(Object.keys(PRIORITY_LABELS) as FeedbackPriority[]).map(
                         (pr) => (
@@ -580,43 +700,53 @@ export function FeedbackTab({
                     </select>
                   </div>
 
-                  <div className="sm:col-span-4">
-                    <label className="mb-1 block text-[11px] text-[#92A49B]">
-                      ملاحظات الإدارة
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor={`fb-notes-${activeItem.id}`}
+                      className="mb-1.5 block text-xs font-semibold text-[#92A49B]"
+                    >
+                      ملاحظات الإدارة الداخلية
                     </label>
-                    <input
-                      type="text"
-                      value={draft.admin_notes}
+                    <textarea
+                      id={`fb-notes-${activeItem.id}`}
+                      rows={3}
+                      value={activeDraft.admin_notes}
                       onChange={(e) =>
-                        setDraftField(item, { admin_notes: e.target.value })
+                        setDraftField(activeItem, { admin_notes: e.target.value })
                       }
-                      placeholder="ملاحظة داخلية..."
-                      className="h-9 w-full rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-3 text-xs text-[#F2EFE9]"
+                      placeholder="اكتب ما تم اتخاذه أو خطة الحل..."
+                      className={`${ADMIN_TEXTAREA_CLASS} text-xs`}
                     />
                   </div>
 
-                  <div className="sm:col-span-4">
-                    <label className="mb-1 block text-[11px] text-[#92A49B]">
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor={`fb-gh-${activeItem.id}`}
+                      className="mb-1.5 block text-xs font-semibold text-[#92A49B]"
+                    >
                       رابط GitHub Issue (اختياري)
                     </label>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <input
+                        id={`fb-gh-${activeItem.id}`}
                         type="url"
                         dir="ltr"
-                        value={draft.github_issue_url}
+                        value={activeDraft.github_issue_url}
                         onChange={(e) =>
-                          setDraftField(item, { github_issue_url: e.target.value })
+                          setDraftField(activeItem, {
+                            github_issue_url: e.target.value,
+                          })
                         }
                         placeholder="https://github.com/..."
-                        className="h-9 w-full rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-3 text-xs text-[#F2EFE9]"
+                        className={`${ADMIN_COMPACT_INPUT_CLASS} font-latin w-full`}
                       />
-                      {draft.github_issue_url.startsWith("https://") && (
+                      {activeDraft.github_issue_url.startsWith("https://") && (
                         <a
-                          href={draft.github_issue_url}
+                          href={activeDraft.github_issue_url}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="فتح الرابط"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] text-[#D8B467]"
+                          className={`flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8B467]/30 bg-[#07100D] text-[#D8B467] hover:border-[#D8B467] ${ADMIN_FOCUS_RING}`}
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
@@ -625,12 +755,13 @@ export function FeedbackTab({
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                {/* Action Footer */}
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D8B467]/15 pt-4">
                   <a
-                    href={buildPrefilledGithubIssueUrl(item)}
+                    href={buildPrefilledGithubIssueUrl(activeItem)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D8B467]/30 bg-[#07100D] px-3 text-xs font-semibold text-[#E5C67E] transition-colors hover:bg-[#132922]"
+                    className={ADMIN_SECONDARY_BTN}
                   >
                     <GitPullRequest className="h-3.5 w-3.5" />
                     <span>فتح كـ GitHub Issue</span>
@@ -639,35 +770,31 @@ export function FeedbackTab({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      disabled={isSaving}
-                      onClick={() => void handleDelete(item.id)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#EF4444]/35 bg-[#EF4444]/10 px-3 text-xs font-semibold text-[#FCA5A5] transition-colors hover:bg-[#EF4444]/20 disabled:opacity-50"
+                      disabled={activeSaving}
+                      onClick={() => void handleDelete(activeItem.id)}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#EF4444]/35 bg-[#EF4444]/10 px-3.5 text-xs font-semibold text-[#FCA5A5] transition-colors hover:bg-[#EF4444]/20 disabled:opacity-50 ${ADMIN_FOCUS_RING}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>حذف</span>
                     </button>
                     <button
                       type="button"
-                      disabled={isSaving}
-                      onClick={() => void handleSave(item)}
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-4 text-xs font-bold transition-all disabled:opacity-50 ${
-                        dirty
-                          ? "border-[#D8B467] bg-gradient-to-b from-[#216E5C] to-[#13473B] text-[#FBF7ED]"
-                          : "border-[#D8B467]/40 bg-[#1B5E4F]/75 text-[#FBF7ED] hover:brightness-110"
-                      }`}
+                      disabled={activeSaving}
+                      onClick={() => void handleSave(activeItem)}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-bold disabled:opacity-50 ${SANCTUARY_PRIMARY_CTA} ${ADMIN_FOCUS_RING}`}
                     >
-                      {isSaving ? (
+                      {activeSaving ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : isSaved ? (
-                        <Check className="h-3.5 w-3.5 text-[#6EE7B7]" />
+                      ) : activeSaved ? (
+                        <Check className="h-3.5 w-3.5 text-[#8CD9C3]" />
                       ) : null}
-                      <span>{isSaved ? "تم الحفظ" : "حفظ التغييرات"}</span>
+                      <span>{activeSaved ? "تم الحفظ" : "حفظ التغييرات"}</span>
                     </button>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              </AdminPanel>
+            </div>
+          )}
         </div>
       )}
     </div>

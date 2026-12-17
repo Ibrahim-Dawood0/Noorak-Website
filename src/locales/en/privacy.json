@@ -77,6 +77,7 @@
         "badge": "Tracker-Free",
         "points": [
           "The website displays no ads and includes no third-party advertising pixels or behavioral tracking scripts.",
+          "To measure overall page readership, the site sends a minimal first-party beacon (/api/analytics) recording only the canonical page path, display locale, ephemeral device category (mobile/desktop), bare referrer domain (stripped of query strings), and optional coarse country code from the edge header—without ever storing IP addresses, raw User-Agent strings, or tracking cookies (using only per-tab sessionStorage to avoid reload duplicates).",
           "Interactive Muezzin audio previews (sourced from islamweb.net) and the Azkar preview counter run entirely in your browser."
         ]
       },

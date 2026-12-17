@@ -82,6 +82,18 @@ export interface DownloadEventItem {
   created_at: string;
 }
 
+export type PageViewDeviceType = "mobile" | "tablet" | "desktop";
+
+export interface PageViewItem {
+  id: number;
+  path: string;
+  locale: "ar" | "en";
+  device_type: PageViewDeviceType;
+  referrer_host: string;
+  country: string | null;
+  created_at: string;
+}
+
 export type AdminRole = "owner" | "admin";
 
 export interface AdminUserItem {
@@ -143,6 +155,15 @@ export interface BlogPostItem {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface DynamicSiteSettings {
+  downloadsBaseline: number | null;
+  googlePlayUrl: string | null;
+  appStoreUrl: string | null;
+  microsoftStoreUrl: string | null;
+  wingetCommand: string | null;
+  windowsSmartscreenHint: boolean;
 }
 
 function cleanEnvString(val: string | undefined): string {

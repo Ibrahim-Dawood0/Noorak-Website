@@ -432,10 +432,10 @@ export function ReleasesTab({
                       h.type === "fix" ? Wrench : h.type === "improvement" ? Zap : CheckCircle2;
                     const color =
                       h.type === "fix"
-                        ? "border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#7DD3FC]"
+                        ? "border-[#2A8772]/50 bg-[#112E25] text-[#8CD9C3]"
                         : h.type === "improvement"
-                          ? "border-[#D8B467]/40 bg-[#D8B467]/12 text-[#F2D184]"
-                          : "border-[#10B981]/40 bg-[#10B981]/12 text-[#6EE7B7]";
+                          ? "border-[#D8B467]/40 bg-[#D8B467]/12 text-[#F5DFA4]"
+                          : "border-[#D8B467]/45 bg-[#D8B467]/15 text-[#F6E2A8]";
                     return (
                       <li key={i} className="flex items-start gap-2 text-xs text-[#E2E8E5]">
                         <span

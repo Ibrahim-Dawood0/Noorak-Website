@@ -4,6 +4,12 @@ import { useMemo, useState } from "react";
 import { Activity, Search, Shield, UserCheck } from "lucide-react";
 import adminMessages from "@/locales/ar/admin.json";
 import { AdminLogItem, AdminRole } from "@/lib/supabase/config";
+import {
+  ADMIN_COMPACT_INPUT_CLASS,
+  AdminEmptyState,
+  AdminFilterPills,
+  AdminPanel,
+} from "./AdminUi";
 
 interface LogsTabProps {
   logs: AdminLogItem[];
@@ -13,8 +19,10 @@ interface LogsTabProps {
 const ACTION_GROUP_LABELS: Record<string, string> = {
   all: "كل النشاطات",
   feedback: "البلاغات",
+  post: "المقالات",
   release: "الإصدارات",
   notice: "التنبيهات",
+  settings: "الإعدادات",
   admin: "الإدارة والحساب",
 };
 
@@ -69,59 +77,56 @@ export function LogsTab({ logs, currentRole }: LogsTabProps) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--sanctuary-border)] bg-[#0D1915] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(ACTION_GROUP_LABELS).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setGroupFilter(key)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                groupFilter === key
-                  ? "border-[#D8B467]/55 bg-[#1B5E4F]/60 text-[#F6E2A8]"
-                  : "border-[var(--sanctuary-border)] bg-[#07100D] text-[#92A49B] hover:text-white"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+      <AdminPanel className="p-4 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <AdminFilterPills<string>
+            ariaLabel="تصفية السجل حسب القسم"
+            value={groupFilter}
+            onChange={setGroupFilter}
+            options={Object.entries(ACTION_GROUP_LABELS).map(([key, label]) => ({
+              value: key,
+              label,
+            }))}
+          />
 
-        <div className="flex flex-wrap items-center gap-2">
-          {currentRole === "owner" && actors.length > 1 && (
-            <select
-              value={actorFilter}
-              onChange={(e) => setActorFilter(e.target.value)}
-              dir="ltr"
-              className="h-9 rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] px-3 text-xs text-[#F2EFE9]"
-            >
-              <option value="all">{adminMessages.allAdmins}</option>
-              {actors.map((email) => (
-                <option key={email} value={email}>
-                  {email}
-                </option>
-              ))}
-            </select>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {currentRole === "owner" && actors.length > 1 && (
+              <select
+                aria-label="تصفية حسب المشرف"
+                value={actorFilter}
+                onChange={(e) => setActorFilter(e.target.value)}
+                dir="ltr"
+                className={ADMIN_COMPACT_INPUT_CLASS}
+              >
+                <option value="all">{adminMessages.allAdmins}</option>
+                {actors.map((email) => (
+                  <option key={email} value={email}>
+                    {email}
+                  </option>
+                ))}
+              </select>
+            )}
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 start-3 h-3.5 w-3.5 text-[#92A49B]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث في السجل..."
-              className="h-9 w-52 rounded-xl border border-[var(--sanctuary-border)] bg-[#07100D] ps-8 pe-3 text-xs text-[#F2EFE9] placeholder:text-[#5F7068] focus:border-[#D8B467] focus:outline-none"
-            />
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#92A49B]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="بحث في السجل..."
+                className={`${ADMIN_COMPACT_INPUT_CLASS} w-52 ps-8`}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </AdminPanel>
 
       {/* Logs Timeline / Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--sanctuary-border)] bg-[#0D1915] p-10 text-center text-sm text-[#92A49B]">
-          لا توجد نشاطات مسجلة تطابق الفلتر الحالي.
-        </div>
+        <AdminEmptyState
+          title="لا توجد نشاطات مسجلة"
+          description="لا توجد سجلات تطابق الفلتر أو عبارة البحث الحالية."
+        />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-[var(--sanctuary-border)] bg-[#0D1915]">
           <div className="divide-y divide-white/5">

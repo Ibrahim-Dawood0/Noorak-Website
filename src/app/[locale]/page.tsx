@@ -127,6 +127,7 @@ export default async function LocalizedHomePage({
             messages={home.downloadSection}
             release={release}
             initialDownloadCount={dynamicData.downloadCount}
+            siteSettings={dynamicData.siteSettings}
           />
           <GoldHairlineDivider />
           <ReleasesTimelineSection

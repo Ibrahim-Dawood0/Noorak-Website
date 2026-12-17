@@ -14,12 +14,14 @@ import {
   Share2,
   ShieldCheck,
   Smartphone,
+  Terminal,
 } from "lucide-react";
 import { ApkArch, resolveApkVariant } from "@/lib/device-apk";
 import { buildTrackedDownloadPath } from "@/lib/download-url";
 import { formatNumber } from "@/lib/format";
 import { ReleaseDownloadInfo } from "@/lib/github-release";
 import { HomeMessages, Locale } from "@/lib/i18n";
+import { DynamicSiteSettings } from "@/lib/supabase/config";
 import {
   ManuscriptCorners,
   RubElHizbMark,
@@ -41,6 +43,7 @@ interface DownloadSectionProps {
   messages: HomeMessages["downloadSection"];
   release: ReleaseDownloadInfo;
   initialDownloadCount: number;
+  siteSettings?: DynamicSiteSettings;
 }
 
 export function DownloadSection({
@@ -48,6 +51,7 @@ export function DownloadSection({
   messages: t,
   release,
   initialDownloadCount,
+  siteSettings,
 }: DownloadSectionProps) {
   const ctx = useLandingState();
   const detection = ctx?.detection ?? null;
@@ -55,11 +59,14 @@ export function DownloadSection({
 
   const [sharedCopied, setSharedCopied] = useState(false);
   const [shaCopied, setShaCopied] = useState(false);
+  const [wingetCopied, setWingetCopied] = useState(false);
   const [selectedArchOverride, setSelectedArchOverride] =
     useState<ApkArch | null>(null);
   const [platformOverride, setPlatformOverride] = useState<
     "android" | "windows" | null
   >(null);
+
+  const showSmartscreenHint = siteSettings?.windowsSmartscreenHint ?? true;
 
   const origin = useSyncExternalStore(
     emptySubscribe,
@@ -130,6 +137,17 @@ export function DownloadSection({
       await navigator.clipboard.writeText(displaySha256);
       setShaCopied(true);
       setTimeout(() => setShaCopied(false), 2000);
+    } catch {
+      // Clipboard ignored if unsupported
+    }
+  };
+
+  const handleCopyWinget = async () => {
+    if (!siteSettings?.wingetCommand) return;
+    try {
+      await navigator.clipboard.writeText(siteSettings.wingetCommand);
+      setWingetCopied(true);
+      setTimeout(() => setWingetCopied(false), 2000);
     } catch {
       // Clipboard ignored if unsupported
     }
@@ -282,6 +300,18 @@ export function DownloadSection({
                     <ExternalLink className="h-4 w-4 text-[var(--sanctuary-gold)]" />
                     <span>{t.windowsReleasesBtn}</span>
                   </a>
+
+                  {siteSettings?.microsoftStoreUrl && (
+                    <a
+                      href={siteSettings.microsoftStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] sm:flex-none ${SANCTUARY_SECONDARY_BTN}`}
+                    >
+                      <ExternalLink className="h-4 w-4 text-[#6EE7B7]" />
+                      <span>{t.microsoftStoreBtn}</span>
+                    </a>
+                  )}
                 </>
               ) : (
                 <>
@@ -310,6 +340,30 @@ export function DownloadSection({
                     <ExternalLink className="h-4 w-4 text-[var(--sanctuary-gold)]" />
                     <span>{t.allReleases}</span>
                   </a>
+
+                  {siteSettings?.googlePlayUrl && (
+                    <a
+                      href={siteSettings.googlePlayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] sm:flex-none ${SANCTUARY_SECONDARY_BTN}`}
+                    >
+                      <ExternalLink className="h-4 w-4 text-[#6EE7B7]" />
+                      <span>{t.googlePlayBtn}</span>
+                    </a>
+                  )}
+
+                  {siteSettings?.appStoreUrl && (
+                    <a
+                      href={siteSettings.appStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B467] sm:flex-none ${SANCTUARY_SECONDARY_BTN}`}
+                    >
+                      <ExternalLink className="h-4 w-4 text-[#F5DFA4]" />
+                      <span>{t.appStoreBtn}</span>
+                    </a>
+                  )}
                 </>
               )}
 
@@ -326,6 +380,51 @@ export function DownloadSection({
                 <span>{sharedCopied ? t.shareCopied : t.shareBtn}</span>
               </button>
             </div>
+
+            {/* Optional WinGet Command + SmartScreen Install Note for Windows */}
+            {isWindowsTab &&
+              (showSmartscreenHint || siteSettings?.wingetCommand) && (
+                <div className="mt-4 space-y-2.5">
+                  {siteSettings?.wingetCommand && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2A8772]/35 bg-[#07100D]/85 px-3.5 py-2 text-xs">
+                      <span className="inline-flex items-center gap-2 text-[#AEE8D5]">
+                        <Terminal className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+                        <span>{t.wingetLabel}</span>
+                        <code
+                          dir="ltr"
+                          className="font-latin font-bold text-[#F5DFA4]"
+                        >
+                          {siteSettings.wingetCommand}
+                        </code>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyWinget()}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D8B467]/30 px-2.5 py-1 text-[11px] font-semibold text-[#E5C67E] hover:border-[#D8B467]"
+                      >
+                        {wingetCopied ? (
+                          <Check className="h-3 w-3 text-[#10B981]" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        <span>{wingetCopied ? t.wingetCopied : t.integrityCopyBtn}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {showSmartscreenHint && (
+                    <div className="rounded-xl border border-[#D8B467]/30 bg-[#0A1612]/90 px-4 py-3 text-xs leading-relaxed">
+                      <p className="flex items-center gap-1.5 font-bold text-[#F5DFA4]">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D8B467]" />
+                        <span>{t.windowsSmartscreenTitle}</span>
+                      </p>
+                      <p className="mt-1 text-[11.5px] text-[#B8C7BF]">
+                        {t.windowsSmartscreenDesc}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
           </div>
         </ScrollReveal>
 

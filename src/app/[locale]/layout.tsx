@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "@/app/globals.css";
+import { PageViewTracker } from "@/components/PageViewTracker";
 import { siteConfig } from "@/config/site";
 import { sanctuaryFontClasses } from "@/lib/fonts";
 import {
@@ -88,6 +89,7 @@ export default async function LocaleRootLayout({
         >
           {common.skipToContent}
         </a>
+        <PageViewTracker locale={locale} />
         {children}
       </body>
     </html>

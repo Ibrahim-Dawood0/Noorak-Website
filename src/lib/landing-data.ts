@@ -1,6 +1,8 @@
+import { siteConfig } from "@/config/site";
 import { getGitHubReleasesAggregate } from "./github-release";
 import {
   AppReleaseItem,
+  DynamicSiteSettings,
   ReleaseHighlight,
   SiteNoticeItem,
 } from "./supabase/config";
@@ -12,6 +14,7 @@ export interface LandingDynamicData {
   githubDownloadCount: number;
   activeNotice: SiteNoticeItem | null;
   releasesTimeline: AppReleaseItem[];
+  siteSettings: DynamicSiteSettings;
 }
 
 function normalizeHighlights(raw: unknown): ReleaseHighlight[] {
@@ -48,31 +51,34 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
           downloadsBaseline: null as number | null,
           activeNotice: null as SiteNoticeItem | null,
           releasesTimeline: [] as AppReleaseItem[],
+          settingsMap: {} as Record<string, string | null>,
         };
       }
 
       try {
-        const [countRes, baselineRes, noticeRes, releasesRes] = await Promise.all([
-          supabase.rpc("get_public_download_count"),
-          supabase
-            .from("site_counters")
-            .select("value")
-            .eq("key", "downloads_baseline")
-            .maybeSingle(),
-          supabase
-            .from("site_notices")
-            .select("*")
-            .eq("is_active", true)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-          supabase
-            .from("app_releases")
-            .select("*")
-            .eq("is_published", true)
-            .order("released_at", { ascending: false })
-            .limit(12),
-        ]);
+        const [countRes, baselineRes, noticeRes, releasesRes, settingsRes] =
+          await Promise.all([
+            supabase.rpc("get_public_download_count"),
+            supabase
+              .from("site_counters")
+              .select("value")
+              .eq("key", "downloads_baseline")
+              .maybeSingle(),
+            supabase
+              .from("site_notices")
+              .select("*")
+              .eq("is_active", true)
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle(),
+            supabase
+              .from("app_releases")
+              .select("*")
+              .eq("is_published", true)
+              .order("released_at", { ascending: false })
+              .limit(12),
+            supabase.from("site_settings").select("key, value"),
+          ]);
 
         const rawCount =
           typeof countRes.data === "number"
@@ -107,11 +113,22 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
             }))
           : [];
 
+        const settingsMap: Record<string, string | null> = {};
+        if (!settingsRes.error && Array.isArray(settingsRes.data)) {
+          for (const row of settingsRes.data as Array<{
+            key?: string;
+            value?: string | null;
+          }>) {
+            if (row.key) settingsMap[row.key] = row.value ?? null;
+          }
+        }
+
         return {
           siteDownloadCount,
           downloadsBaseline,
           activeNotice,
           releasesTimeline,
+          settingsMap,
         };
       } catch {
         return {
@@ -119,6 +136,7 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
           downloadsBaseline: null as number | null,
           activeNotice: null as SiteNoticeItem | null,
           releasesTimeline: [] as AppReleaseItem[],
+          settingsMap: {} as Record<string, string | null>,
         };
       }
     })(),
@@ -135,11 +153,25 @@ export async function getLandingDynamicData(): Promise<LandingDynamicData> {
       ? Math.max(githubDownloadCount, baseline + siteDownloadCount)
       : Math.max(githubDownloadCount, siteDownloadCount);
 
+  const settingsMap = supabaseData.settingsMap;
+  const siteSettings: DynamicSiteSettings = {
+    downloadsBaseline: baseline,
+    googlePlayUrl: settingsMap.google_play_url || siteConfig.googlePlayUrl,
+    appStoreUrl: settingsMap.app_store_url || siteConfig.appStoreUrl,
+    microsoftStoreUrl: settingsMap.microsoft_store_url || null,
+    wingetCommand: settingsMap.winget_command || null,
+    windowsSmartscreenHint:
+      settingsMap.windows_smartscreen_hint === undefined
+        ? true
+        : settingsMap.windows_smartscreen_hint !== "false",
+  };
+
   return {
     downloadCount,
     siteDownloadCount,
     githubDownloadCount,
     activeNotice: supabaseData.activeNotice,
     releasesTimeline: supabaseData.releasesTimeline,
+    siteSettings,
   };
 }
