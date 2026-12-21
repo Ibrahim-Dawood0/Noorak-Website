@@ -239,9 +239,14 @@ test("Domain-Specific Localization Rules", async (t) => {
       seo: { title: string; description: string };
       hero: { title: string };
     };
+    const enHomeFull = readJson("en", "home") as {
+      seo: { title: string; description: string };
+      hero: { title: string };
+    };
     assert.ok(arHomeFull.hero.title.includes("نورك"));
     assert.ok(arHomeFull.hero.title.includes("صلاة"));
     assert.ok(arHomeFull.hero.title.includes("القرآن"));
+    assert.ok(enHomeFull.hero.title.includes("Noorak"));
 
     const namespaces = ["home", "features", "guide", "about", "privacy", "blog"] as const;
     for (const ns of namespaces) {
