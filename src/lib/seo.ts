@@ -198,12 +198,12 @@ export function buildHomeJsonLd(params: {
       {
         "@type": "WebSite",
         "@id": `${baseUrl}/#website`,
-        url: baseUrl,
+        url: `${baseUrl}/`,
         name: params.siteName,
         alternateName:
           params.locale === "ar"
-            ? ["نورك", "تطبيق نورك", "نور", "تطبيق نُورَك للصلاة والأذان والقرآن والحديث"]
-            : ["Noorak — Prayer Times, Adhan, Quran & Hadith"],
+            ? ["نورك", siteConfig.appNameEn]
+            : [siteConfig.appNameAr, "نورك"],
         description: params.description,
         inLanguage: params.locale === "ar" ? "ar" : "en",
         publisher: { "@id": `${baseUrl}/#org` },

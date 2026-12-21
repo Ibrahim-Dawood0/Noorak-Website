@@ -25,6 +25,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(siteConfig.siteUrl),
+    applicationName: common.seo.siteName,
     title: common.seo.defaultTitle,
     description: common.seo.defaultDescription,
     icons: {
@@ -34,6 +35,7 @@ export async function generateMetadata({
     },
     openGraph: {
       title: common.seo.siteName,
+      siteName: common.seo.siteName,
       description: common.seo.ogDescription,
       type: "website",
       images: [
