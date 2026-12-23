@@ -53,9 +53,14 @@ export async function generateMetadata({
       description: common.seo.ogDescription,
       images: [resolved === "en" ? "/en/opengraph-image" : "/opengraph-image"],
     },
-    verification: siteConfig.googleSiteVerification
-      ? { google: siteConfig.googleSiteVerification }
-      : undefined,
+    verification: {
+      ...(siteConfig.googleSiteVerification
+        ? { google: siteConfig.googleSiteVerification }
+        : {}),
+      other: {
+        "msvalidate.01": siteConfig.bingSiteVerification,
+      },
+    },
     itunes: siteConfig.iosAppStoreId
       ? { appId: siteConfig.iosAppStoreId }
       : undefined,

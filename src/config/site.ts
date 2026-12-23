@@ -28,6 +28,9 @@ export const siteConfig = {
   iosTeamId: process.env.IOS_TEAM_ID?.trim() || null,
   googleSiteVerification:
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || null,
+  bingSiteVerification:
+    process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() ||
+    "F927B2141F5045613C97BC8D15D2F621",
   get googlePlayUrl() {
     return this.androidPackageId
       ? `https://play.google.com/store/apps/details?id=${this.androidPackageId}`
