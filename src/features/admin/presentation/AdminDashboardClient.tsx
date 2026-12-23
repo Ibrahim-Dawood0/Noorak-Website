@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -286,6 +286,7 @@ function AdminWorkspace({
           {activeTab === "seo" && (
             <SeoHealthTab
               posts={posts}
+              onNotify={onNotify}
               onEditPost={(post) => {
                 setEditPostRequest({ post, nonce: Date.now() });
                 onSelectTab("posts");

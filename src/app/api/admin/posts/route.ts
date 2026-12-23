@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateCreateBlogPostInput } from "@/features/blog/domain/blog-rules";
 import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { submitUrlsToIndexNow } from "@/shared/infra/indexnow";
 import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
@@ -53,5 +54,14 @@ export async function POST(req: NextRequest) {
   });
 
   revalidateBlogPaths(data.slug);
+  if (data.status === "published") {
+    await submitUrlsToIndexNow([
+      "/",
+      "/blog",
+      "/en/blog",
+      `/blog/${data.slug}`,
+      `/en/blog/${data.slug}`,
+    ]);
+  }
   return NextResponse.json({ ok: true, item: data });
 }

@@ -31,6 +31,9 @@ export const siteConfig = {
   bingSiteVerification:
     process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() ||
     "F927B2141F5045613C97BC8D15D2F621",
+  indexNowKey:
+    process.env.NEXT_PUBLIC_INDEXNOW_KEY?.trim() ||
+    "f23d2836d1314697a5f91cecb589b4ce",
   get googlePlayUrl() {
     return this.androidPackageId
       ? `https://play.google.com/store/apps/details?id=${this.androidPackageId}`

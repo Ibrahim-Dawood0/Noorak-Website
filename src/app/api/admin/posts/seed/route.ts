@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { STARTER_BLOG_POSTS } from "@/data/blog-seeds";
 import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { submitUrlsToIndexNow } from "@/shared/infra/indexnow";
 import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
@@ -54,6 +55,11 @@ export async function POST() {
   });
 
   revalidateBlogPaths();
+  await submitUrlsToIndexNow([
+    "/blog",
+    "/en/blog",
+    ...STARTER_BLOG_POSTS.flatMap((p) => [`/blog/${p.slug}`, `/en/blog/${p.slug}`]),
+  ]);
   const refreshed = await auth.supabase
     .from("blog_posts")
     .select("*")

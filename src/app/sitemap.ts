@@ -1,21 +1,10 @@
-﻿import type { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { getPublishedBlogPosts } from "@/features/blog/infrastructure/supabase-blog.repo";
 import { buildLocalizedPath, SUPPORTED_LOCALES } from "@/lib/i18n";
+import { PUBLIC_SITEMAP_ROUTES } from "@/shared/lib/indexnow";
 
 export const revalidate = 60;
-
-const PUBLIC_ROUTES = [
-  "/",
-  "/features",
-  "/blog",
-  "/prayer-times-adhan",
-  "/hadith-prophetic-sunnah",
-  "/quran-islamic-tools",
-  "/guide",
-  "/about",
-  "/privacy",
-] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.siteUrl;
@@ -24,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = SUPPORTED_LOCALES.flatMap(
     (locale) =>
-      PUBLIC_ROUTES.map((route) => {
+      PUBLIC_SITEMAP_ROUTES.map((route) => {
         const path = buildLocalizedPath(locale, route);
         const arPath = buildLocalizedPath("ar", route);
         const enPath = buildLocalizedPath("en", route);

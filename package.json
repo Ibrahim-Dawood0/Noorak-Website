@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --experimental-strip-types tests/localization-keys.test.ts tests/analytics.test.ts tests/shared-metrics.test.ts tests/features-phase2.test.ts tests/features-phase3.test.ts tests/features-phase4.test.ts tests/features-phase5.test.ts"
+    "test": "node --test --experimental-strip-types tests/localization-keys.test.ts tests/analytics.test.ts tests/shared-metrics.test.ts tests/features-phase2.test.ts tests/features-phase3.test.ts tests/features-phase4.test.ts tests/features-phase5.test.ts tests/indexnow.test.ts"
   },
   "keywords": [],
   "author": "",

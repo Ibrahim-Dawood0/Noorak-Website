@@ -10,6 +10,7 @@ import {
   sanitizeReadingMinutes,
 } from "@/features/blog/domain/blog-rules";
 import { revalidateBlogPaths } from "@/features/blog/infrastructure/supabase-blog.repo";
+import { submitUrlsToIndexNow } from "@/shared/infra/indexnow";
 import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
@@ -156,6 +157,14 @@ export async function PATCH(
   });
 
   revalidateBlogPaths(data.slug);
+  if (data.status === "published") {
+    await submitUrlsToIndexNow([
+      "/blog",
+      "/en/blog",
+      `/blog/${data.slug}`,
+      `/en/blog/${data.slug}`,
+    ]);
+  }
   return NextResponse.json({ ok: true, item: data });
 }
 
@@ -195,5 +204,13 @@ export async function DELETE(
   });
 
   revalidateBlogPaths(existing.data?.slug ?? undefined);
+  if (existing.data?.slug) {
+    await submitUrlsToIndexNow([
+      "/blog",
+      "/en/blog",
+      `/blog/${existing.data.slug}`,
+      `/en/blog/${existing.data.slug}`,
+    ]);
+  }
   return NextResponse.json({ ok: true });
 }

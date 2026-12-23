@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { validateCreateReleaseInput } from "@/features/releases/domain/release-rules";
+import { submitUrlsToIndexNow } from "@/shared/infra/indexnow";
 import { recordAdminLog } from "@/shared/infra/supabase/audit";
 import { getAuthenticatedAdmin } from "@/shared/infra/supabase/server";
 
@@ -47,5 +48,8 @@ export async function POST(req: NextRequest) {
 
   revalidatePath("/");
   revalidatePath("/admin");
+  if (data.is_published) {
+    await submitUrlsToIndexNow(["/", "/en"]);
+  }
   return NextResponse.json({ ok: true, item: data }, { status: 201 });
 }

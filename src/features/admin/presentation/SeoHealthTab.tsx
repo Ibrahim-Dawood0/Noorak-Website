@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -9,6 +9,7 @@ import {
   Globe,
   Loader2,
   RefreshCw,
+  Send,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { BlogPostItem } from "@/shared/domain/entities";
@@ -17,6 +18,7 @@ import {
   ADMIN_SECONDARY_BTN,
   AdminEmptyState,
   AdminPanel,
+  ToastType,
 } from "./AdminUi";
 
 interface EndpointProbe {
@@ -31,6 +33,12 @@ const DEFAULT_PROBES: EndpointProbe[] = [
   { path: "/sitemap.xml", label: "خريطة الموقع XML", status: null, ok: null },
   { path: "/robots.txt", label: "توجيهات الزحف (robots)", status: null, ok: null },
   { path: "/llms.txt", label: "ملف الذكاء الاصطناعي (llms.txt)", status: null, ok: null },
+  {
+    path: `/${siteConfig.indexNowKey}.txt`,
+    label: "مفتاح IndexNow (Bing / Edge)",
+    status: null,
+    ok: null,
+  },
   { path: "/blog", label: "صفحة المقالات والأدلة", status: null, ok: null },
   {
     path: "/.well-known/assetlinks.json",
@@ -43,12 +51,19 @@ const DEFAULT_PROBES: EndpointProbe[] = [
 export function SeoHealthTab({
   posts,
   onEditPost,
+  onNotify,
 }: {
   posts: BlogPostItem[];
   onEditPost: (post: BlogPostItem) => void;
+  onNotify?: (type: ToastType, message: string) => void;
 }) {
   const [probes, setProbes] = useState<EndpointProbe[]>(DEFAULT_PROBES);
   const [probing, setProbing] = useState(false);
+  const [submittingIndexNow, setSubmittingIndexNow] = useState(false);
+  const [indexNowFeedback, setIndexNowFeedback] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   const postAudits = useMemo(() => {
     return posts.map((post) => {
@@ -103,6 +118,9 @@ export function SeoHealthTab({
             } else if (item.path === "/llms.txt") {
               const links = (text.match(/\]\(https?:\/\//g) || []).length;
               info = `${links} رابط Markdown`;
+            } else if (item.path.endsWith(".txt") && item.path.includes(siteConfig.indexNowKey)) {
+              const matchesKey = text.trim() === siteConfig.indexNowKey;
+              info = matchesKey ? "المفتاح متطابق ✓" : "المحتوى غير متطابق";
             }
             return { ...item, status: res.status, ok: res.ok, info };
           } catch {
@@ -113,6 +131,39 @@ export function SeoHealthTab({
       setProbes(results);
     } finally {
       setProbing(false);
+    }
+  };
+
+  const handleSubmitIndexNow = async () => {
+    if (submittingIndexNow) return;
+    setSubmittingIndexNow(true);
+    setIndexNowFeedback(null);
+    try {
+      const res = await fetch("/api/admin/indexnow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "all" }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (res.ok && json.ok) {
+        const msg = json.message ?? "تم إرسال الروابط إلى IndexNow بنجاح.";
+        setIndexNowFeedback({ ok: true, message: msg });
+        onNotify?.("success", msg);
+      } else {
+        const err = json.error ?? "تعذر إرسال الروابط إلى IndexNow.";
+        setIndexNowFeedback({ ok: false, message: err });
+        onNotify?.("error", err);
+      }
+    } catch {
+      const err = "حدث خطأ في الاتصال أثناء إرسال IndexNow.";
+      setIndexNowFeedback({ ok: false, message: err });
+      onNotify?.("error", err);
+    } finally {
+      setSubmittingIndexNow(false);
     }
   };
 
@@ -130,26 +181,59 @@ export function SeoHealthTab({
                 فحص مسارات الـ SEO والفهرسة الحية
               </h2>
               <p className="text-xs text-[#92A49B]">
-                تأكد أن خرائط الموقع وملفات الذكاء الاصطناعي تستجيب برمز{" "}
+                تأكد أن خرائط الموقع ومفتاح IndexNow وملفات الذكاء الاصطناعي تستجيب برمز{" "}
                 <code className="font-latin text-[#E5C67E]">200 OK</code>
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void runLiveProbes()}
-            disabled={probing}
-            className={`${ADMIN_SECONDARY_BTN} border-[#D8B467]/40 bg-[#1B5E4F]/40 text-[#F5DFA4] hover:bg-[#1B5E4F]/60`}
-          >
-            {probing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="h-3.5 w-3.5" />
-            )}
-            <span>فحص المسارات الآن</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleSubmitIndexNow()}
+              disabled={submittingIndexNow}
+              className={`${ADMIN_SECONDARY_BTN} border-[#2A8772]/50 bg-[#0D261F] text-[#8CD9C3] hover:bg-[#11352B]`}
+            >
+              {submittingIndexNow ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              <span>إرسال الكل إلى IndexNow</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void runLiveProbes()}
+              disabled={probing}
+              className={`${ADMIN_SECONDARY_BTN} border-[#D8B467]/40 bg-[#1B5E4F]/40 text-[#F5DFA4] hover:bg-[#1B5E4F]/60`}
+            >
+              {probing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" />
+              )}
+              <span>فحص المسارات الآن</span>
+            </button>
+          </div>
         </div>
+
+        {indexNowFeedback && (
+          <div
+            className={`mt-4 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+              indexNowFeedback.ok
+                ? "border-[#2A8772]/45 bg-[#0D261F] text-[#8CD9C3]"
+                : "border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FDE68A]"
+            }`}
+          >
+            {indexNowFeedback.ok ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{indexNowFeedback.message}</span>
+          </div>
+        )}
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {probes.map((probe) => (
