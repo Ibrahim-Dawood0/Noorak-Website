@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   Edit3,
   ExternalLink,
   Globe,
@@ -21,32 +22,159 @@ import {
   ToastType,
 } from "./AdminUi";
 
+type ProbeGroup = "infra" | "pages";
+type ProbeState = "idle" | "ok" | "pending" | "error";
+
 interface EndpointProbe {
   path: string;
   label: string;
+  group: ProbeGroup;
+  optionalUntilStore?: boolean;
   status: number | null;
-  ok: boolean | null;
+  state: ProbeState;
   info?: string;
 }
 
-const DEFAULT_PROBES: EndpointProbe[] = [
-  { path: "/sitemap.xml", label: "خريطة الموقع XML", status: null, ok: null },
-  { path: "/robots.txt", label: "توجيهات الزحف (robots)", status: null, ok: null },
-  { path: "/llms.txt", label: "ملف الذكاء الاصطناعي (llms.txt)", status: null, ok: null },
-  {
-    path: `/${siteConfig.indexNowKey}.txt`,
-    label: "مفتاح IndexNow (Bing / Edge)",
-    status: null,
-    ok: null,
-  },
-  { path: "/blog", label: "صفحة المقالات والأدلة", status: null, ok: null },
-  {
-    path: "/.well-known/assetlinks.json",
-    label: "تحقق روابط أندرويد (AssetLinks)",
-    status: null,
-    ok: null,
-  },
-];
+function buildDefaultProbes(posts: BlogPostItem[]): EndpointProbe[] {
+  const staticProbes: EndpointProbe[] = [
+    // 1. Technical SEO & Machine Discovery Endpoints
+    {
+      path: "/sitemap.xml",
+      label: "خريطة الموقع XML",
+      group: "infra",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/robots.txt",
+      label: "توجيهات الزحف (robots)",
+      group: "infra",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/llms.txt",
+      label: "ملف الذكاء الاصطناعي (llms.txt)",
+      group: "infra",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: `/${siteConfig.indexNowKey}.txt`,
+      label: "مفتاح IndexNow (Bing / Edge)",
+      group: "infra",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/manifest.webmanifest",
+      label: "بيان التطبيق (Web Manifest)",
+      group: "infra",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/.well-known/assetlinks.json",
+      label: "روابط أندرويد (AssetLinks)",
+      group: "infra",
+      optionalUntilStore: true,
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/.well-known/apple-app-site-association",
+      label: "روابط آيفون (Apple Links)",
+      group: "infra",
+      optionalUntilStore: true,
+      status: null,
+      state: "idle",
+    },
+
+    // 2. Public Pages & Topic Hubs
+    {
+      path: "/",
+      label: "الرئيسية (العربية)",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/en",
+      label: "الرئيسية (الإنجليزية)",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/features",
+      label: "جميع المميزات (16 ميزة)",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/prayer-times-adhan",
+      label: "محور الصلاة والأذان والقبلة",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/hadith-prophetic-sunnah",
+      label: "محور الأحاديث والأذكار",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/quran-islamic-tools",
+      label: "محور القرآن والهجري ورمضان",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/guide",
+      label: "دليل ضبط الأذان للهواتف",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/blog",
+      label: "صفحة المقالات والأدلة",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/about",
+      label: "عن نُورَك والمصادر",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+    {
+      path: "/privacy",
+      label: "سياسة الخصوصية",
+      group: "pages",
+      status: null,
+      state: "idle",
+    },
+  ];
+
+  const publishedPostProbes: EndpointProbe[] = posts
+    .filter((p) => p.status === "published")
+    .map((p) => ({
+      path: `/blog/${p.slug}`,
+      label: `مقال: ${p.title_ar.slice(0, 34)}${p.title_ar.length > 34 ? "…" : ""}`,
+      group: "pages" as const,
+      status: null,
+      state: "idle" as const,
+    }));
+
+  return [...staticProbes, ...publishedPostProbes];
+}
 
 export function SeoHealthTab({
   posts,
@@ -57,13 +185,25 @@ export function SeoHealthTab({
   onEditPost: (post: BlogPostItem) => void;
   onNotify?: (type: ToastType, message: string) => void;
 }) {
-  const [probes, setProbes] = useState<EndpointProbe[]>(DEFAULT_PROBES);
+  const probeTargets = useMemo(() => buildDefaultProbes(posts), [posts]);
+  const [probeResults, setProbeResults] = useState<
+    Record<string, Omit<EndpointProbe, "label" | "group" | "optionalUntilStore">>
+  >({});
   const [probing, setProbing] = useState(false);
   const [submittingIndexNow, setSubmittingIndexNow] = useState(false);
   const [indexNowFeedback, setIndexNowFeedback] = useState<{
     ok: boolean;
     message: string;
   } | null>(null);
+
+  const probes = useMemo(
+    () =>
+      probeTargets.map((target) => {
+        const result = probeResults[target.path];
+        return result ? { ...target, ...result } : target;
+      }),
+    [probeTargets, probeResults]
+  );
 
   const postAudits = useMemo(() => {
     return posts.map((post) => {
@@ -106,29 +246,60 @@ export function SeoHealthTab({
     if (probing) return;
     setProbing(true);
     try {
-      const results = await Promise.all(
-        DEFAULT_PROBES.map(async (item) => {
+      const entries = await Promise.all(
+        probeTargets.map(async (item) => {
           try {
             const res = await fetch(item.path, { cache: "no-store" });
             const text = await res.text();
             let info = `${text.length.toLocaleString("en-US")} bytes`;
+            let state: ProbeState = res.ok ? "ok" : "error";
+
             if (item.path === "/sitemap.xml") {
               const count = (text.match(/<url>/g) || []).length;
               info = `${count} رابط في Sitemap`;
             } else if (item.path === "/llms.txt") {
               const links = (text.match(/\]\(https?:\/\//g) || []).length;
               info = `${links} رابط Markdown`;
-            } else if (item.path.endsWith(".txt") && item.path.includes(siteConfig.indexNowKey)) {
+            } else if (
+              item.path.endsWith(".txt") &&
+              item.path.includes(siteConfig.indexNowKey)
+            ) {
               const matchesKey = text.trim() === siteConfig.indexNowKey;
               info = matchesKey ? "المفتاح متطابق ✓" : "المحتوى غير متطابق";
+            } else if (item.optionalUntilStore && res.status === 404) {
+              try {
+                const parsed = JSON.parse(text) as { configured?: boolean };
+                if (parsed.configured === false) {
+                  state = "pending";
+                  info = "بانتظار ضبط المتجر";
+                }
+              } catch {
+                // Keep as genuine error if non-JSON 404
+              }
+            } else if (item.group === "pages" && res.ok) {
+              const hasCanonical = /rel="canonical"/.test(text);
+              const hasJsonLd = /application\/ld\+json/.test(text);
+              info =
+                hasCanonical && hasJsonLd
+                  ? "Canonical + Schema ✓"
+                  : hasCanonical
+                    ? "Canonical ✓"
+                    : "ناقص Canonical";
             }
-            return { ...item, status: res.status, ok: res.ok, info };
+
+            return [
+              item.path,
+              { path: item.path, status: res.status, state, info },
+            ] as const;
           } catch {
-            return { ...item, status: 0, ok: false, info: "تعذر الاتصال" };
+            return [
+              item.path,
+              { path: item.path, status: 0, state: "error" as const, info: "تعذر الاتصال" },
+            ] as const;
           }
         })
       );
-      setProbes(results);
+      setProbeResults(Object.fromEntries(entries));
     } finally {
       setProbing(false);
     }
@@ -167,11 +338,75 @@ export function SeoHealthTab({
     }
   };
 
+  const infraProbes = probes.filter((p) => p.group === "infra");
+  const pageProbes = probes.filter((p) => p.group === "pages");
+  const checkedCount = probes.filter((p) => p.state !== "idle").length;
+  const okCount = probes.filter((p) => p.state === "ok").length;
+  const pendingCount = probes.filter((p) => p.state === "pending").length;
+  const errorCount = probes.filter((p) => p.state === "error").length;
+
   const encodedProdUrl = encodeURIComponent(siteConfig.siteUrl);
+
+  const renderProbeCard = (probe: EndpointProbe) => (
+    <div
+      key={probe.path}
+      className="flex flex-col justify-between gap-2 rounded-xl border border-[#D8B467]/18 bg-[#07100D] p-4"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs font-bold text-[#F4EFE4]">
+          {probe.label}
+        </span>
+        {probe.state === "ok" && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#2A8772]/25 px-2 py-0.5 font-latin text-[10px] font-bold text-[#8CD9C3]">
+            <CheckCircle2 className="h-3 w-3" />
+            {probe.status}
+          </span>
+        )}
+        {probe.state === "pending" && (
+          <span
+            title="يعمل تلقائياً فور إضافة معرف المتجر وبصمة التوقيع في إعدادات البيئة"
+            className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#D8B467]/35 bg-[#D8B467]/12 px-2 py-0.5 text-[10px] font-bold text-[#F5DFA4]"
+          >
+            <Clock className="h-3 w-3" />
+            <span>اختياري</span>
+          </span>
+        )}
+        {probe.state === "error" && (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-[#EF4444]/15 px-2 py-0.5 font-latin text-[10px] font-bold text-[#FCA5A5]">
+            <AlertTriangle className="h-3 w-3" />
+            {probe.status}
+          </span>
+        )}
+        {probe.state === "idle" && (
+          <span className="shrink-0 rounded-sm bg-white/5 px-2 py-0.5 text-[10px] text-[#92A49B]">
+            اضغط فحص
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <a
+          href={probe.path}
+          target="_blank"
+          rel="noopener noreferrer"
+          dir="ltr"
+          className={`font-latin inline-flex min-w-0 items-center gap-1 rounded-sm text-[#D8B467] hover:underline ${ADMIN_FOCUS_RING}`}
+        >
+          <span className="truncate">{probe.path}</span>
+          <ExternalLink className="h-3 w-3 shrink-0" />
+        </a>
+        {probe.info && (
+          <span className="shrink-0 text-[10.5px] text-[#9FB0A8]">
+            {probe.info}
+          </span>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
-      {/* Technical Endpoints Live Check */}
+      {/* Technical Endpoints & All Public Pages Live Check */}
       <AdminPanel corners tone="surface">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8B467]/15 pb-4">
           <div className="flex items-center gap-2.5">
@@ -181,8 +416,8 @@ export function SeoHealthTab({
                 فحص مسارات الـ SEO والفهرسة الحية
               </h2>
               <p className="text-xs text-[#92A49B]">
-                تأكد أن خرائط الموقع ومفتاح IndexNow وملفات الذكاء الاصطناعي تستجيب برمز{" "}
-                <code className="font-latin text-[#E5C67E]">200 OK</code>
+                يفحص <span className="font-latin text-[#E5C67E]">{probeTargets.length}</span> مساراً:
+                ملفات الفهرسة، مفاتيح التحقق، المحاور، والصفحات العامة المنشورة
               </p>
             </div>
           </div>
@@ -235,51 +470,42 @@ export function SeoHealthTab({
           </div>
         )}
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {probes.map((probe) => (
-            <div
-              key={probe.path}
-              className="flex flex-col justify-between gap-2 rounded-xl border border-[#D8B467]/18 bg-[#07100D] p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#F4EFE4]">
-                  {probe.label}
-                </span>
-                {probe.ok === true && (
-                  <span className="inline-flex items-center gap-1 rounded-sm bg-[#2A8772]/25 px-2 py-0.5 font-latin text-[10px] font-bold text-[#8CD9C3]">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {probe.status}
-                  </span>
-                )}
-                {probe.ok === false && (
-                  <span className="inline-flex items-center gap-1 rounded-sm bg-[#EF4444]/15 px-2 py-0.5 font-latin text-[10px] font-bold text-[#FCA5A5]">
-                    <AlertTriangle className="h-3 w-3" />
-                    {probe.status}
-                  </span>
-                )}
-                {probe.ok === null && (
-                  <span className="rounded-sm bg-white/5 px-2 py-0.5 text-[10px] text-[#92A49B]">
-                    اضغط فحص
-                  </span>
-                )}
-              </div>
+        {checkedCount > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="rounded-sm border border-[#2A8772]/40 bg-[#0D261F] px-2.5 py-1 font-semibold text-[#8CD9C3]">
+              سليم (<span className="font-latin tabular-nums">{okCount}</span>)
+            </span>
+            {pendingCount > 0 && (
+              <span className="rounded-sm border border-[#D8B467]/35 bg-[#D8B467]/12 px-2.5 py-1 font-semibold text-[#F5DFA4]">
+                اختياري بانتظار المتجر (<span className="font-latin tabular-nums">{pendingCount}</span>)
+              </span>
+            )}
+            {errorCount > 0 && (
+              <span className="rounded-sm border border-[#EF4444]/40 bg-[#EF4444]/15 px-2.5 py-1 font-semibold text-[#FCA5A5]">
+                أخطاء (<span className="font-latin tabular-nums">{errorCount}</span>)
+              </span>
+            )}
+          </div>
+        )}
 
-              <div className="flex items-center justify-between text-[11px]">
-                <a
-                  href={probe.path}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`font-latin inline-flex items-center gap-1 rounded-sm text-[#D8B467] hover:underline ${ADMIN_FOCUS_RING}`}
-                >
-                  <span>{probe.path}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-                {probe.info && (
-                  <span className="font-latin text-[#9FB0A8]">{probe.info}</span>
-                )}
-              </div>
+        <div className="mt-5 space-y-5">
+          <div>
+            <p className="mb-2.5 text-xs font-bold tracking-wide text-[#D8B467]">
+              01 • ملفات الفهرسة وروابط المتاجر ({infraProbes.length})
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {infraProbes.map(renderProbeCard)}
             </div>
-          ))}
+          </div>
+
+          <div className="border-t border-[#D8B467]/15 pt-5">
+            <p className="mb-2.5 text-xs font-bold tracking-wide text-[#D8B467]">
+              02 • الصفحات العامة ومحاور الـ SEO والمقالات المنشورة ({pageProbes.length})
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pageProbes.map(renderProbeCard)}
+            </div>
+          </div>
         </div>
 
         {/* External Webmaster Links */}
